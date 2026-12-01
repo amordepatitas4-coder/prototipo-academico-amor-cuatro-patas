@@ -1,6 +1,7 @@
 # Variables y secretos locales (Cloudflare Workers / entorno)
 .dev.vars
 .dev.vars.*
+!.dev.vars.example
 .env
 .env.*
 !.env.example

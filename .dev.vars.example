@@ -1,0 +1,4 @@
+# Copia este archivo como .dev.vars para probar Webpay en local (npm run dev).
+# .dev.vars está excluido de Git: nunca subas los valores reales.
+TBK_API_KEY=""
+ORDER_SIGNING_SECRET=""

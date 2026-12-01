@@ -1,73 +1,152 @@
 # Prototipo académico · Fundación Amor de Cuatro Patas
 
-Prototipo desarrollado para la asignatura **Taller de Diseño de Sistemas (ISI601)**. Toma como caso de estudio a la Fundación Amor de Cuatro Patas y permite validar el diseño de interfaces, salidas del sistema y la integración de un medio de pago en un entorno de pruebas.
+Prototipo desarrollado para la asignatura **Taller de Diseño de Sistemas (ISI601)**, con la Fundación Amor de Cuatro Patas como caso de estudio. Es independiente del sistema real de la Fundación: usa su propio proyecto Supabase, su propio Cloudflare Worker y solo datos ficticios.
 
-> Uso exclusivamente académico. Todos los datos son ficticios y los pagos se realizan en el ambiente de integración de Transbank, sin cargos reales.
+> Uso exclusivamente académico. Los pagos se realizan en el ambiente de integración de Transbank, sin cargos reales.
 
-## Alcance de la semana 5
+**Prototipo publicado (semana 6):** <https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev/>
 
-- **Portal público:** página de inicio con indicadores de demostración y catálogo de aportes solidarios (alimentación, atención sanitaria y esterilización).
-- **Carrito de aportes:** agregar y quitar aportes, total y validación del correo de contacto ficticio.
-- **Pago con Webpay Plus** en ambiente de integración, con un máximo de $100.000 por transacción.
-- **Comprobantes:** resultado del pago verificado por el servidor y listado de comprobantes de la sesión.
-- **Reportes internos de demostración:** resumen de gestión, detalle de animales y pendientes o excepciones, con opción de imprimir o guardar en PDF.
+## Versiones
 
-El carrito y los comprobantes se guardan en `sessionStorage` del navegador. El prototipo no tiene base de datos.
+| Versión | Rama / etiqueta | Alcance |
+|---|---|---|
+| Semana 5 | `main`, etiqueta `v0.5.0` | Salidas del sistema: portal público, catálogo de aportes, carrito, comprobantes, reportes de demostración y Webpay Plus en integración |
+| Semana 6 | `main`, etiqueta `v0.6.0` (desarrollo en `develop`) | Entradas del sistema: autenticación, formularios de animales, atenciones, adoptantes, adopciones y gastos; panel y reportes con datos reales; controles internos y controles GUI |
+
+## Funcionalidades de la semana 6
+
+- **Área pública** (sin cuenta): inicio, catálogo de aportes solidarios, carrito, pago con Webpay Plus (integración) y comprobantes firmados. Incluye un botón de acceso a la administración.
+- **Autenticación:** inicio y cierre de sesión con Supabase Auth; solo ingresan usuarias activas registradas en `public.usuario`. Las rutas `#/admin/*` están protegidas.
+- **Panel de indicadores:** animales registrados, atenciones sanitarias, adopciones vigentes, gastos del mes, animales por estado y próximos controles sanitarios.
+- **Animales:** listado con búsqueda y filtros, ficha con historial de estados, registro mediante la RPC `registrar_animal` (estado inicial «Rescatado»), edición de datos descriptivos y fotografía opcional en Storage.
+- **Atenciones sanitarias:** registro y edición, con fecha de próximo control.
+- **Adoptantes:** registro y edición con validación de RUT y detección de duplicados.
+- **Adopciones:** registro con la RPC `registrar_adopcion`, solo para animales elegibles y con confirmación previa.
+- **Gastos:** registro y edición; asignación a animales con la RPC `asignar_gasto_animal` y control del saldo disponible.
+- **Reportes:** resumen, detalle filtrable y excepciones, imprimibles desde el navegador.
+- **Controles:** validación junto al campo, prevención de doble envío, traducción de errores de la base, RLS y permisos por columna en Supabase, CSP sin `unsafe-inline`.
+
+El detalle está en [docs/semana6/](docs/semana6/). Las funcionalidades fuera del alcance y las limitaciones conocidas están en [docs/semana6/limitaciones.md](docs/semana6/limitaciones.md).
 
 ## Tecnologías
 
-- HTML5, CSS3 y JavaScript sin frameworks.
-- Cloudflare Workers: sirve el sitio y actúa como servidor para Webpay.
-- Webpay Plus de Transbank, API REST v1.2, ambiente de integración.
-- Web Crypto API (HMAC SHA-256) para firmar y verificar los datos de cada orden.
+HTML, CSS y JavaScript con módulos ES, sin frameworks · Cloudflare Workers con Static Assets · Supabase (PostgreSQL, Auth, RLS y Storage) · Webpay Plus (integración) · `node:test` para las pruebas.
 
-## Estructura de archivos
+## Estructura
 
 ```
-prototipo_semana5/
-├── index.html    Estructura del portal y del área de gestión de demostración
-├── styles.css    Estilos e identidad visual
-├── script.js     Navegación, carrito, comprobantes y reportes
-├── worker.js     Cloudflare Worker: sitio, API e integración con Webpay Plus
-└── README.md
+public/            Frontend publicado como archivos estáticos (index.html, css/, js/)
+  js/config/       Cliente de Supabase (la URL y la clave las entrega el Worker en /js/config/env.js)
+  js/core/         Sesión, rutas, formularios, errores, formato y validaciones compartidas
+  js/services/     Acceso a datos por entidad (consultas y funciones RPC de Supabase)
+  js/components/   Componentes de interfaz reutilizables
+  js/modules/      Módulos funcionales: public, auth, dashboard, animals, health, adopters, adoptions, expenses, reports
+src/               Cloudflare Worker: index.js (rutas y configuración) y webpay.js (integración de la semana 5)
+supabase/          Scripts 01–07 para crear y verificar la base de datos académica
+docs/              Arquitectura y documentación académica (docs/semana6/)
+tests/             Pruebas automáticas (node --test)
+tools/             Servidor local de desarrollo
+wrangler.toml      Configuración del Worker
 ```
 
-`worker.js` incluye una copia de `index.html`, `styles.css` y `script.js` en la constante `ASSETS`, que es lo que publica el Worker. Si se modifica alguno de esos archivos, también hay que actualizar su copia en `ASSETS` antes de desplegar.
+La arquitectura completa está en [docs/arquitectura.md](docs/arquitectura.md).
 
-### Rutas del Worker
+## Base de datos
 
-| Ruta | Método | Función |
+Los scripts de `supabase/` se ejecutan en orden en el SQL Editor de un proyecto Supabase nuevo (ver [supabase/LEEME.md](supabase/LEEME.md)). El prototipo no modifica la estructura de la base: usa sus restricciones, funciones RPC, trigger y políticas RLS.
+
+## Ejecución local
+
+Requiere Node.js 20 o superior. No hay dependencias que instalar.
+
+```bash
+npm run dev
+```
+
+Abre `http://localhost:8787`. El servidor local sirve `public/` y entrega las demás rutas al Worker real, con las variables de `wrangler.toml`. Para probar Webpay en local, copia `.dev.vars.example` como `.dev.vars` y completa los secretos (el archivo está excluido de Git).
+
+```bash
+npm test
+```
+
+## Publicación en Cloudflare (Worker nuevo, independiente de la semana 5)
+
+El Worker de la semana 5 (`webpay-test`) no se modifica. Este prototipo se publica con otro nombre: `prototipo-academico-amor-cuatro-patas`.
+
+Hay dos formas de publicar. La opción A es la recomendada.
+
+### Opción A: desde GitHub (despliegue automático)
+
+Cloudflare Workers Builds publica el Worker cada vez que se sube un commit a la rama de producción.
+
+1. **Subir la rama** a GitHub:
+   ```bash
+   git push -u origin develop
+   ```
+2. En Cloudflare: **Workers & Pages → Create → Import a repository**. Autorizar el acceso a GitHub y elegir `amordepatitas4-coder/prototipo-academico-amor-cuatro-patas`.
+3. **Configurar el proyecto:**
+   | Campo | Valor |
+   |---|---|
+   | Nombre del Worker | `prototipo-academico-amor-cuatro-patas` (debe coincidir con `name` en `wrangler.toml`) |
+   | Rama de producción | `develop` mientras el prototipo está en revisión; `main` después de validarlo y fusionarlo |
+   | Comando de build | vacío (no hay compilación) |
+   | Comando de deploy | `npx wrangler deploy` |
+4. Guardar y desplegar. Al terminar, copiar la URL asignada (`https://prototipo-academico-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`).
+5. **Cargar los secretos** en el Worker: **Settings → Variables and Secrets → Add**, tipo *Secret*:
+   - `TBK_API_KEY`: la llave secreta de integración que Transbank publica para el comercio de pruebas `597055555532`. Es la misma que usa el Worker de la semana 5.
+   - `ORDER_SIGNING_SECRET`: una cadena aleatoria nueva (ver el comando de generación en la opción B, paso 4).
+
+   Los secretos se conservan entre despliegues y nunca se guardan en GitHub.
+6. **Actualizar `APP_ORIGIN`** en `wrangler.toml` con la URL del paso 4: con `https://`, sin barra final y sin rutas. Hacer commit y push; Cloudflare vuelve a publicar automáticamente.
+7. **Verificar** como en la opción B, paso 6.
+
+Cada despliegue aplica las variables de texto de `wrangler.toml` y reemplaza las que se hayan cambiado en el panel; por eso esas variables se modifican siempre en el archivo. Todo lo que se sube a la rama de producción se publica de inmediato.
+
+### Opción B: desde el computador con Wrangler
+
+1. **Iniciar sesión en Cloudflare** desde la carpeta del repositorio:
+   ```bash
+   npx wrangler login
+   ```
+2. **Primer despliegue**, para obtener la dirección del Worker:
+   ```bash
+   npx wrangler deploy
+   ```
+   Al terminar, Wrangler muestra una URL como `https://prototipo-academico-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`. Cópiala.
+3. **Actualizar `APP_ORIGIN`** en `wrangler.toml` con esa URL exacta: con `https://`, sin barra final y sin rutas. Webpay usa esta dirección para volver al prototipo.
+4. **Cargar los secretos** (Wrangler los pide por teclado; nunca se escriben en archivos):
+   ```bash
+   npx wrangler secret put TBK_API_KEY
+   ```
+   ```bash
+   npx wrangler secret put ORDER_SIGNING_SECRET
+   ```
+   - `TBK_API_KEY`: la llave secreta de integración que Transbank publica para el comercio de pruebas `597055555532`. Es la misma que usa el Worker de la semana 5.
+   - `ORDER_SIGNING_SECRET`: una cadena aleatoria nueva. Puedes generarla con:
+     ```bash
+     node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+     ```
+5. **Desplegar nuevamente** para aplicar `APP_ORIGIN`:
+   ```bash
+   npx wrangler deploy
+   ```
+6. **Verificar**:
+   - `https://…workers.dev/api/health` debe responder `{"configured":true,"environment":"integration"}`.
+   - `https://…workers.dev/js/config/env.js` debe mostrar la URL del proyecto Supabase académico.
+   - Iniciar sesión con la cuenta de prueba y ejecutar los casos de [docs/semana6/casos-de-prueba.md](docs/semana6/casos-de-prueba.md).
+7. **Supabase** (opcional): en Authentication → URL Configuration, registrar la URL del Worker como *Site URL*.
+
+Variables del Worker:
+
+| Variable | Tipo | Dónde se define |
 |---|---|---|
-| `/`, `/styles.css`, `/script.js` | GET | Archivos del sitio |
-| `/test` | GET | Formulario de prueba con monto libre |
-| `/api/health` | GET | Indica si la configuración de integración está completa |
-| `/api/create` | POST | Crea la transacción en Webpay y redirige al formulario de pago |
-| `/api/return` | GET, POST | Recibe el retorno de Webpay, confirma la transacción y verifica la orden |
-| `/api/receipt` | GET | Entrega el comprobante solo si su firma es válida |
+| `TBK_API_URL`, `TBK_COMMERCE_CODE` | Texto (integración) | `wrangler.toml` |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Texto público (protegido por RLS) | `wrangler.toml` |
+| `APP_ORIGIN` | Texto | `wrangler.toml` (opción A paso 6, opción B paso 3) |
+| `TBK_API_KEY`, `ORDER_SIGNING_SECRET` | **Secretos** | Panel de Cloudflare (opción A) o `wrangler secret put` (opción B) |
 
-## Configuración y despliegue en Cloudflare
+El Worker solo entrega al navegador una clave pública de Supabase: si se configura una clave secreta, responde con valores vacíos. La clave `service_role` nunca se usa.
 
-1. Crear un Worker en Cloudflare y publicar el contenido de `worker.js`.
-2. Configurar en **Settings → Variables and Secrets**:
+## Documentación de la semana 6
 
-   | Variable | Tipo | Valor |
-   |---|---|---|
-   | `TBK_API_URL` | Texto | `https://webpay3gint.transbank.cl` |
-   | `TBK_COMMERCE_CODE` | Texto | `597055555532` (comercio de integración de Webpay Plus) |
-   | `TBK_API_KEY` | Secreto | Llave secreta de integración publicada por Transbank |
-   | `ORDER_SIGNING_SECRET` | Secreto | Cadena aleatoria y larga, usada solo para firmar órdenes |
-
-3. Si el Worker se publica en otra dirección, actualizar la constante `ORIGIN` de `worker.js`, que define la URL de retorno desde Webpay.
-4. Verificar en `/api/health` que la respuesta sea `{"configured":true,"environment":"integration"}`.
-
-Los secretos se configuran solo en Cloudflare y nunca se guardan en el repositorio. Para pruebas locales con Wrangler se pueden definir en un archivo `.dev.vars`, que está excluido por `.gitignore`.
-
-## Integración con Webpay Plus (ambiente de pruebas)
-
-1. El carrito envía el total a `/api/create`. El Worker valida que sea un entero entre $1 y $100.000.
-2. El Worker genera la orden y la sesión, firma esos datos con HMAC y crea la transacción en Webpay. La URL de retorno incluye la firma.
-3. El usuario completa el pago en el formulario de Webpay con las tarjetas de prueba de la [documentación de Transbank](https://www.transbankdevelopers.cl/documentacion/como_empezar#tarjetas-de-prueba).
-4. Al volver, el Worker verifica la firma, confirma la transacción con Transbank y comprueba que coincidan la orden, la sesión y el monto. Solo así el pago se considera aprobado.
-5. El resultado vuelve al portal como un comprobante firmado. El navegador lo valida en `/api/receipt` antes de mostrarlo.
-
-El ambiente de integración no procesa dinero real. Para pasar a producción se necesitan credenciales propias de comercio y registrar los aportes en una base de datos en el servidor.
+En [docs/semana6/](docs/semana6/): inventario de formularios, matriz de métodos de entrada y controles, matriz ISO/IEC 25010, casos de prueba con resultados, componentes reutilizados, cambios respecto de la semana 5 y limitaciones.

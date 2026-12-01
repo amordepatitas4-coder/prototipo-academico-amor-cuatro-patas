@@ -1,0 +1,39 @@
+/* Estructura general: banda de prueba, encabezado, navegación y área de contenido.
+   Amplía base.css (semana 5) sin cambiar su identidad visual. */
+
+.test-banner { background:#fff0f4; color:#780205; text-align:center; padding:8px; font-weight:600; font-size:13px; }
+
+.skip-link { position:absolute; left:-999px; top:8px; background:#780205; color:#fff; padding:8px 14px; border-radius:8px; z-index:50; }
+.skip-link:focus { left:12px; }
+
+.header-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+.header-actions .user-name { font-size:13px; color:#796970; }
+.header-actions .user-name strong { color:#590104; }
+.access-button { background:white; color:#780205; border:1px solid #d9b9c5; }
+.access-button:hover { background:#fff0f4; }
+
+nav a, nav button { text-decoration:none; }
+.nav-inner a { color:#780205; padding:10px 13px; border-radius:8px; font-size:14px; font-weight:600; }
+.nav-inner a:hover { background:#fff0f4; color:#590104; }
+.nav-inner a[aria-current="page"] { background:#780205; color:#fff; }
+
+main:focus { outline:none; }
+.view { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:28px; box-shadow:0 4px 18px #45202b08; margin-bottom:18px; }
+.view-plain { background:transparent; border:0; padding:0; box-shadow:none; }
+.muted { color:#6b5d63; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.two-cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+
+@media (max-width:720px) {
+  .header-actions .user-name { display:none; }
+  .view { padding:18px; border-radius:12px; }
+  .nav-inner a { padding:8px 10px; font-size:13px; }
+}
+@media print {
+  .test-banner, .skip-link, .toast-region { display:none !important; }
+  .view { border:0; box-shadow:none; padding:0; }
+}
+
+.hero .hero-cta { display:inline-block; background:white; color:#780205; border:0; font-weight:700; margin-top:12px; text-decoration:none; padding:10px 16px; border-radius:9px; }
+.hero .hero-cta:hover { background:#fff0f4; }
+a.cart-button { display:flex; align-items:center; gap:9px; border-radius:10px; white-space:nowrap; text-decoration:none; }
