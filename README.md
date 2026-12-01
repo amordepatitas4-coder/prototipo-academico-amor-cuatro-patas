@@ -61,6 +61,37 @@ npm test
 
 El Worker de la semana 5 (`webpay-test`) no se modifica. Este prototipo se publica con otro nombre: `prototipo-amor-cuatro-patas`.
 
+Hay dos formas de publicar. La opción A es la recomendada.
+
+### Opción A: desde GitHub (despliegue automático)
+
+Cloudflare Workers Builds publica el Worker cada vez que se sube un commit a la rama de producción.
+
+1. **Subir la rama** a GitHub:
+   ```bash
+   git push -u origin develop
+   ```
+2. En Cloudflare: **Workers & Pages → Create → Import a repository**. Autorizar el acceso a GitHub y elegir `amordepatitas4-coder/prototipo-academico-amor-cuatro-patas`.
+3. **Configurar el proyecto:**
+   | Campo | Valor |
+   |---|---|
+   | Nombre del Worker | `prototipo-amor-cuatro-patas` (debe coincidir con `name` en `wrangler.toml`) |
+   | Rama de producción | `develop` mientras el prototipo está en revisión; `main` después de validarlo y fusionarlo |
+   | Comando de build | vacío (no hay compilación) |
+   | Comando de deploy | `npx wrangler deploy` |
+4. Guardar y desplegar. Al terminar, copiar la URL asignada (`https://prototipo-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`).
+5. **Cargar los secretos** en el Worker: **Settings → Variables and Secrets → Add**, tipo *Secret*:
+   - `TBK_API_KEY`: la llave secreta de integración que Transbank publica para el comercio de pruebas `597055555532`. Es la misma que usa el Worker de la semana 5.
+   - `ORDER_SIGNING_SECRET`: una cadena aleatoria nueva (ver el comando de generación en la opción B, paso 4).
+
+   Los secretos se conservan entre despliegues y nunca se guardan en GitHub.
+6. **Actualizar `APP_ORIGIN`** en `wrangler.toml` con la URL del paso 4: con `https://`, sin barra final y sin rutas. Hacer commit y push; Cloudflare vuelve a publicar automáticamente.
+7. **Verificar** como en la opción B, paso 6.
+
+Cada despliegue aplica las variables de texto de `wrangler.toml` y reemplaza las que se hayan cambiado en el panel; por eso esas variables se modifican siempre en el archivo. Todo lo que se sube a la rama de producción se publica de inmediato.
+
+### Opción B: desde el computador con Wrangler
+
 1. **Iniciar sesión en Cloudflare** desde la carpeta del repositorio:
    ```bash
    npx wrangler login
@@ -99,8 +130,8 @@ Variables del Worker:
 |---|---|---|
 | `TBK_API_URL`, `TBK_COMMERCE_CODE` | Texto (integración) | `wrangler.toml` |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Texto público (protegido por RLS) | `wrangler.toml` |
-| `APP_ORIGIN` | Texto | `wrangler.toml` (paso 3) |
-| `TBK_API_KEY`, `ORDER_SIGNING_SECRET` | **Secretos** | `wrangler secret put` (paso 4) |
+| `APP_ORIGIN` | Texto | `wrangler.toml` (opción A paso 6, opción B paso 3) |
+| `TBK_API_KEY`, `ORDER_SIGNING_SECRET` | **Secretos** | Panel de Cloudflare (opción A) o `wrangler secret put` (opción B) |
 
 El Worker solo entrega al navegador una clave pública de Supabase: si se configura una clave secreta, responde con valores vacíos. La clave `service_role` nunca se usa.
 
