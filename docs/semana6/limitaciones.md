@@ -1,0 +1,32 @@
+# Limitaciones y funcionalidades pendientes
+
+## Pruebas pendientes
+
+- Las pruebas con sesión iniciada (inicio y cierre de sesión, registros, adopción, gastos y reportes con datos) están pendientes de validación manual. Los pasos están en [casos-de-prueba.md](casos-de-prueba.md).
+- Los pagos aprobados y rechazados con Webpay requieren el sitio publicado con sus secretos; en local no se configuraron.
+
+## Limitaciones de la base de datos
+
+- **Monto de un gasto menor que lo asignado:** la base permite reducir `gasto.monto` por debajo de la suma ya asignada a animales. La interfaz lo impide al editar (`validateExpenseInput` con el mínimo asignado), pero un cliente que use la API directamente podría hacerlo. Corregirlo requiere un trigger o una RPC de edición; no se modificó la base sin aprobación.
+- **Elegibilidad para adopción:** `registrar_adopcion` rechaza animales adoptados o con adopción vigente, pero no exige el estado «Disponible para adopción». La interfaz advierte cuando el estado es otro y pide confirmación; la decisión final queda en la usuaria.
+- **Sin eliminación:** la base no otorga `DELETE` y las FK usan `RESTRICT`. Los registros de prueba quedan almacenados; los errores se corrigen editando.
+
+## Funcionalidades fuera del alcance
+
+- Hogares temporales, seguimientos y devoluciones: las tablas existen, pero no tienen interfaz. Por eso la excepción «adopción sin seguimiento» solo se resuelve registrando seguimientos fuera del prototipo.
+- Proyectos de esterilización, gestión documental, Google Drive y Edge Functions.
+- Administración de usuarias, invitaciones y registro público.
+- Pagos reales: Webpay opera solo en integración.
+
+## Limitaciones de la interfaz
+
+- La fotografía del animal se puede reemplazar, pero no quitar.
+- Los listados cargan los registros y filtran en el navegador; es adecuado para el volumen del prototipo, pero no para miles de registros (requeriría paginación en el servidor).
+- Los reportes se imprimen o se guardan en PDF con el diálogo de impresión del navegador; no se exportan a Excel.
+- No hay notificaciones de controles vencidos: se consultan en el panel y en el reporte de excepciones.
+
+## Configuración
+
+- `APP_ORIGIN` en `wrangler.toml` contiene un valor provisional (`CUENTA`). Debe reemplazarse por la dirección real del Worker después del primer despliegue (paso 3 del README).
+- La URL y la clave publicable de Supabase están en `wrangler.toml`. Son públicas por diseño (la seguridad depende de RLS), pero si se cambia de proyecto deben actualizarse ahí.
+- `TBK_API_KEY` y `ORDER_SIGNING_SECRET` deben cargarse con `wrangler secret put`; nunca en archivos versionados.
