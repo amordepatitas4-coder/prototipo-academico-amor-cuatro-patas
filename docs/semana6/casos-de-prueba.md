@@ -7,6 +7,7 @@
 | **AUT** | Prueba automática (`npm test`, `node:test`) ejecutada |
 | **LOC** | Ejecutada en el navegador contra el servidor local (`npm run dev`) |
 | **SB** | Ejecutada contra la base académica de Supabase como visitante anónimo (sin sesión) |
+| **PUB** | Verificada en el sitio publicado en Cloudflare |
 | **MAN** | Pendiente de validación manual: requiere una sesión autenticada o el sitio publicado |
 
 Las pruebas que requieren iniciar sesión no se ejecutaron en esta etapa, porque se realizan con una cuenta de la base académica y quedan a cargo de la responsable del prototipo. Sus pasos y resultados esperados están detallados para ejecutarlas.
@@ -19,7 +20,7 @@ Las pruebas que requieren iniciar sesión no se ejecutaron en esta etapa, porque
 |---|---|---|---|
 | CP-01 | Acceso público sin autenticación | LOC | Correcto |
 | CP-02 | Catálogo y carrito | LOC | Correcto |
-| CP-03 | Pago aprobado mediante Webpay | MAN | Pendiente (requiere sitio publicado) |
+| CP-03 | Pago aprobado mediante Webpay | PUB | Correcto según lo informado por la responsable |
 | CP-04 | Pago rechazado mediante Webpay | MAN | Pendiente (requiere sitio publicado) |
 | CP-05 | Inicio de sesión válido | AUT + MAN | Validación correcta; ingreso real pendiente |
 | CP-06 | Inicio de sesión inválido | AUT + LOC + MAN | Validación correcta; credenciales incorrectas pendiente |
@@ -41,7 +42,9 @@ Las pruebas que requieren iniciar sesión no se ejecutaron en esta etapa, porque
 | CP-22 | Errores de conexión | AUT + MAN | Traducción correcta; corte de red pendiente |
 | CP-23 | Diferentes tamaños de pantalla | LOC | Correcto (375 px y escritorio) |
 
-**Totales:** 8 casos ejecutados completamente (CP-01, 02, 07, 10, 13, 19, 21, 23); 7 con la validación ejecutada y la parte con sesión pendiente; 8 pendientes de validación manual.
+**Totales:** 9 casos con resultado registrado (CP-01, 02, 03, 07, 10, 13, 19, 21, 23); 7 con la validación ejecutada y la parte con sesión sin resultado registrado; 7 sin resultado registrado.
+
+La responsable informó haber probado manualmente las funcionalidades principales en el sitio publicado. Como no se registró el resultado de cada caso, los casos con sesión iniciada se mantienen como «Pendiente» hasta anotar su resultado.
 
 ## Detalle
 
@@ -55,7 +58,7 @@ Las pruebas que requieren iniciar sesión no se ejecutaron en esta etapa, porque
 - **Esperado:** el contador y el total se actualizan; el correo inválido se informa junto al campo.
 - **Obtenido:** total $20.000; mensaje de correo inválido bajo el campo, sin `alert`.
 
-### CP-03 · Pago aprobado — MAN · Pendiente
+### CP-03 · Pago aprobado — PUB · Correcto (informado)
 - **Requisito:** sitio publicado con `TBK_API_KEY`, `ORDER_SIGNING_SECRET` y `APP_ORIGIN` configurados.
 - **Pasos:** pagar con la tarjeta de prueba de Transbank para operaciones aprobadas (documentación de integración); autenticar con las credenciales de prueba del formulario de Transbank.
 - **Esperado:** vuelve a `#/pago` con «Pago aprobado», orden y monto; aparece en Comprobantes.
@@ -146,6 +149,19 @@ Peticiones con la clave publicable y sin sesión:
 
 ### CP-23 · Tamaños de pantalla — LOC · Correcto
 - A 375 px de ancho no hay desplazamiento horizontal en el área pública, el inicio de sesión ni el formulario de animal; las tablas se desplazan dentro de su contenedor. En escritorio, las grillas se distribuyen en columnas.
+
+## Verificación en el sitio publicado (01-12-2026)
+
+Sitio: <https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev/>
+
+| Verificación | Resultado obtenido |
+|---|---|
+| `GET /api/health` | `{"configured":true,"environment":"integration"}` (secretos y `APP_ORIGIN` configurados) |
+| `GET /js/config/env.js` | URL del proyecto académico y clave publicable |
+| Página principal | Versión de la semana 6 (`js/app.js`) con encabezado `Content-Security-Policy` |
+| `#/login` | Formulario de acceso sin errores en la consola |
+| `POST /api/create` (monto 1.000) | Transbank aceptó la transacción: el Worker devolvió «Continuar a Webpay» |
+| Pago completo en Webpay | Informado como correcto por la responsable, después de corregir la llave `TBK_API_KEY` (el primer intento devolvió HTTP 401) |
 
 ## Registros de prueba
 

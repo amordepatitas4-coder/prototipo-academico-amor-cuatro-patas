@@ -81,7 +81,7 @@ Los errores de la base (por ejemplo `23505` de `uq_adoptante_rut`, `23514` de un
 
 - Un único cliente (`js/config/supabase-client.js`), creado con la URL y la **clave publicable** que entrega el Worker. La clave `service_role` no se usa en ningún componente.
 - `services/` concentra las consultas: columnas explícitas, uniones con nombre de FK (`estado:estado!fk_animal_estado_actual(...)`) y llamadas RPC con todos sus parámetros.
-- Escrituras directas solo donde los permisos de la base lo autorizan: `atencion_sanitaria`, `adoptante`, `gasto` y 15 columnas descriptivas de `animal`. Los cambios de estado, las adopciones y las asignaciones de gasto pasan por RPC.
+- Escrituras directas solo donde los permisos de la base lo autorizan: `atencion_sanitaria`, `adoptante`, `gasto` y 16 columnas de `animal` (15 descriptivas y la ruta de la fotografía). Los cambios de estado, las adopciones y las asignaciones de gasto pasan por RPC.
 - La fotografía se guarda en el bucket privado `fotos-animales` (`animales/{id}/principal.webp`) y se muestra con URL firmada temporal.
 
 ## 7. Integración con Webpay
@@ -106,7 +106,7 @@ Cambios de la semana 6:
 | Sin frameworks ni dependencias de compilación | Coherente con la semana 5; despliegue y mantenimiento simples |
 | CSP sin `unsafe-inline` | Reduce el riesgo de XSS; por eso no hay estilos ni manejadores en línea |
 | Hash routing (`#/…`) | Funciona con archivos estáticos sin configuración de rutas en el servidor |
-| Sin eliminación de registros en la interfaz | La base no otorga DELETE y las FK usan RESTRICT, para conservar la trazabilidad |
+| Sin eliminación de registros en la interfaz | La base no otorga DELETE sobre las tablas y las FK principales usan RESTRICT, para conservar la trazabilidad |
 
 ## 9. Relación con ISO/IEC 25010:2023
 

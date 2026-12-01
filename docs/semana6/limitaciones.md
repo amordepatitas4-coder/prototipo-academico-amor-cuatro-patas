@@ -2,14 +2,15 @@
 
 ## Pruebas pendientes
 
-- Las pruebas con sesión iniciada (inicio y cierre de sesión, registros, adopción, gastos y reportes con datos) están pendientes de validación manual. Los pasos están en [casos-de-prueba.md](casos-de-prueba.md).
-- Los pagos aprobados y rechazados con Webpay requieren el sitio publicado con sus secretos; en local no se configuraron.
+- La responsable del prototipo informó haber probado manualmente las funcionalidades principales en el sitio publicado y que el pago con Webpay se completó. Los resultados individuales de cada caso con sesión iniciada no quedaron registrados en este documento; los casos que aparecen «Pendiente» en [casos-de-prueba.md](casos-de-prueba.md) deben registrarse con su resultado al repetirlos.
+- El pago rechazado (CP-04) no tiene un resultado registrado.
 
 ## Limitaciones de la base de datos
 
 - **Monto de un gasto menor que lo asignado:** la base permite reducir `gasto.monto` por debajo de la suma ya asignada a animales. La interfaz lo impide al editar (`validateExpenseInput` con el mínimo asignado), pero un cliente que use la API directamente podría hacerlo. Corregirlo requiere un trigger o una RPC de edición; no se modificó la base sin aprobación.
 - **Elegibilidad para adopción:** `registrar_adopcion` rechaza animales adoptados o con adopción vigente, pero no exige el estado «Disponible para adopción». La interfaz advierte cuando el estado es otro y pide confirmación; la decisión final queda en la usuaria.
-- **Sin eliminación:** la base no otorga `DELETE` y las FK usan `RESTRICT`. Los registros de prueba quedan almacenados; los errores se corrigen editando.
+- **Sin registro de autoría:** las tablas no guardan qué usuaria creó o modificó cada registro; solo `historial_estado` conserva la secuencia de estados del animal.
+- **Sin eliminación:** la base no otorga `DELETE` sobre las tablas (solo sobre la fotografía en Storage, para reemplazarla) y las FK de las tablas principales usan `RESTRICT`. Los registros de prueba quedan almacenados; los errores se corrigen editando.
 
 ## Funcionalidades fuera del alcance
 

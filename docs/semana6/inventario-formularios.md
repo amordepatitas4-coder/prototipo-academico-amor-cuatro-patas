@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | F1 | Inicio de sesión | `#/login` | Correo*, contraseña* (mostrar/ocultar) | `signInWithPassword` + verificación de usuaria activa | Supabase Auth · `usuario` |
 | F2 | Registro de animal | `#/admin/animales/nuevo` | Nombre, especie*, sexo*, rango etario, tamaño, fecha de nacimiento, fecha de rescate*, lugar, microchip, Registro Nacional, esterilización, características, personalidad, historia, observaciones, fotografía | RPC: crea la ficha con estado «Rescatado» y su historial; luego sube la foto opcional | `registrar_animal` · `animal` · `historial_estado` · Storage `fotos-animales` |
-| F3 | Edición de animal | `#/admin/animales/:id/editar` | Mismos datos descriptivos (el estado es de solo lectura) | UPDATE de las 15 columnas autorizadas | `animal` |
+| F3 | Edición de animal | `#/admin/animales/:id/editar` | Mismos datos descriptivos (el estado es de solo lectura) | UPDATE solo de las columnas descriptivas autorizadas por `GRANT UPDATE` | `animal` |
 | F4 | Registro y edición de atención sanitaria | `#/admin/atenciones/nueva`, `#/admin/atenciones/:id/editar` | Animal*, tipo*, fecha*, veterinario, próximo control, tratamiento, medicamentos, observaciones | INSERT / UPDATE | `atencion_sanitaria` |
 | F5 | Registro y edición de adoptante | `#/admin/adoptantes/nuevo`, `#/admin/adoptantes/:id/editar` | Nombre*, RUT*, edad, ocupación, teléfono, correo, dirección, observaciones | INSERT / UPDATE con RUT normalizado | `adoptante` (`uq_adoptante_rut`, `chk_adoptante_edad`) |
 | F6 | Registro de adopción | `#/admin/adopciones/nueva` | Animal* (solo elegibles), adoptante*, fecha*, observaciones | Confirmación + RPC transaccional | `registrar_adopcion` · `adopcion` · `animal` · `historial_estado` · `permanencia_animal_hogar` |

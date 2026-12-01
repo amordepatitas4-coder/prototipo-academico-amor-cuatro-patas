@@ -4,17 +4,29 @@ Prototipo desarrollado para la asignatura **Taller de Diseño de Sistemas (ISI60
 
 > Uso exclusivamente académico. Los pagos se realizan en el ambiente de integración de Transbank, sin cargos reales.
 
+**Prototipo publicado (semana 6):** <https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev/>
+
 ## Versiones
 
 | Versión | Rama / etiqueta | Alcance |
 |---|---|---|
 | Semana 5 | `main`, etiqueta `v0.5.0` | Salidas del sistema: portal público, catálogo de aportes, carrito, comprobantes, reportes de demostración y Webpay Plus en integración |
-| Semana 6 | `develop` (en revisión) | Entradas del sistema: autenticación, formularios de animales, atenciones, adoptantes, adopciones y gastos; panel y reportes con datos reales; controles internos y controles GUI |
+| Semana 6 | `main`, etiqueta `v0.6.0` (desarrollo en `develop`) | Entradas del sistema: autenticación, formularios de animales, atenciones, adoptantes, adopciones y gastos; panel y reportes con datos reales; controles internos y controles GUI |
 
 ## Funcionalidades de la semana 6
 
-- **Área pública** (sin cuenta): inicio, catálogo de aportes solidarios, carrito, pago con Webpay Plus y comprobantes. Incluye un botón de acceso a la administración.
-- **Área administrativa** (Supabase Auth y usuaria activa): panel de indicadores, animales (con fotografía opcional), atenciones sanitarias, adoptantes, adopciones, gastos (con asignación a animales) y reportes internos (resumen, detalle y excepciones).
+- **Área pública** (sin cuenta): inicio, catálogo de aportes solidarios, carrito, pago con Webpay Plus (integración) y comprobantes firmados. Incluye un botón de acceso a la administración.
+- **Autenticación:** inicio y cierre de sesión con Supabase Auth; solo ingresan usuarias activas registradas en `public.usuario`. Las rutas `#/admin/*` están protegidas.
+- **Panel de indicadores:** animales registrados, atenciones sanitarias, adopciones vigentes, gastos del mes, animales por estado y próximos controles sanitarios.
+- **Animales:** listado con búsqueda y filtros, ficha con historial de estados, registro mediante la RPC `registrar_animal` (estado inicial «Rescatado»), edición de datos descriptivos y fotografía opcional en Storage.
+- **Atenciones sanitarias:** registro y edición, con fecha de próximo control.
+- **Adoptantes:** registro y edición con validación de RUT y detección de duplicados.
+- **Adopciones:** registro con la RPC `registrar_adopcion`, solo para animales elegibles y con confirmación previa.
+- **Gastos:** registro y edición; asignación a animales con la RPC `asignar_gasto_animal` y control del saldo disponible.
+- **Reportes:** resumen, detalle filtrable y excepciones, imprimibles desde el navegador.
+- **Controles:** validación junto al campo, prevención de doble envío, traducción de errores de la base, RLS y permisos por columna en Supabase, CSP sin `unsafe-inline`.
+
+El detalle está en [docs/semana6/](docs/semana6/). Las funcionalidades fuera del alcance y las limitaciones conocidas están en [docs/semana6/limitaciones.md](docs/semana6/limitaciones.md).
 
 ## Tecnologías
 

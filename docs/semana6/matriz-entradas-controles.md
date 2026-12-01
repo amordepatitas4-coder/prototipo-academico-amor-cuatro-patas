@@ -39,13 +39,13 @@ Captura → Entrada → Validación → Procesamiento → Almacenamiento → Sal
 | Rangos | Edad 18–110, montos enteros > 0 | `chk_adoptante_edad`, `chk_gasto_monto`, `chk_animal_gasto_monto` |
 | Fechas | No futuras; nacimiento ≤ rescate; próximo control ≥ atención; adopción ≥ rescate y ≥ ingreso a hogar | `chk_animal_fechas`, `chk_atencion_proximo_control`; validaciones dentro de `registrar_adopcion` |
 | Duplicados | RUT con cualquier formato comparado con los existentes | `uq_adoptante_rut`, `uq_animal_microchip`, `uq_animal_gasto`, `uq_adopcion_animal_activa` |
-| Integridad referencial | Solo se ofrecen registros existentes en las listas | 35 FK con `ON DELETE RESTRICT` (o `CASCADE` solo en tablas de asociación) |
+| Integridad referencial | Solo se ofrecen registros existentes en las listas | 35 FK: 23 con `ON DELETE RESTRICT` y 12 con `CASCADE` (tablas de asociación con archivos y `usuario` → `auth.users`) |
 | Reglas de negocio | Solo animales elegibles para adopción; avisos de estado; monto del gasto ≥ lo asignado | `registrar_adopcion`, `registrar_animal`, `asignar_gasto_animal` (transacciones con bloqueo) |
 | Envíos múltiples | `bindForm` bloquea el botón mientras procesa; el pago deshabilita el botón al redirigir | Índices únicos parciales impiden duplicar adopciones activas |
 | Confirmación | Diálogo antes de registrar una adopción | — |
 | Errores de Supabase | Traducción de códigos `23505`, `23514`, `23503`, `42501`, `P0001` y de red | Mensajes de `RAISE EXCEPTION` de las RPC |
-| Modificaciones no autorizadas | El estado del animal no es editable en el formulario | `GRANT UPDATE` solo en 15 columnas de `animal`; `id_estado_actual` solo cambia por RPC |
-| Eliminación con dependencias | La interfaz no ofrece eliminar | Sin permisos ni políticas `DELETE`; FK `RESTRICT` |
+| Modificaciones no autorizadas | El estado del animal no es editable en el formulario | `GRANT UPDATE` solo en 16 columnas de `animal` (15 descriptivas y `foto_principal_path`); `id_estado_actual` solo cambia por RPC |
+| Eliminación con dependencias | La interfaz no ofrece eliminar | Sin permisos `DELETE` sobre tablas para la usuaria autenticada; FK `RESTRICT` en las tablas principales |
 | Pagos | Monto máximo de prueba; correo ficticio | Worker: validación de monto, firma HMAC, confirmación con Transbank, comprobante firmado |
 
 ## 4. Controles GUI
