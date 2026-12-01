@@ -1,0 +1,20 @@
+# Cloudflare Worker del prototipo académico (semana 6).
+# Es independiente del Worker de la semana 5 (webpay-test), que no se modifica.
+name = "prototipo-amor-cuatro-patas"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Cloudflare publica public/ como archivos estáticos; el Worker solo recibe lo que no es un archivo
+# (/js/config/env.js, /test y /api/*). Los encabezados de seguridad están en public/_headers.
+[assets]
+directory = "./public"
+
+# Variables públicas (no secretas). Los secretos se cargan con «npx wrangler secret put»:
+#   TBK_API_KEY y ORDER_SIGNING_SECRET. Nunca se escriben en este archivo.
+[vars]
+TBK_API_URL = "https://webpay3gint.transbank.cl"
+TBK_COMMERCE_CODE = "597055555532"
+SUPABASE_URL = "https://wrhnwvhgvertvykfckth.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HhWkRGjTF-sZ8jAD7iYqVw_QR9_8bbW"
+# Dirección pública del Worker; se completa después del primer despliegue (ver README).
+APP_ORIGIN = "https://prototipo-amor-cuatro-patas.CUENTA.workers.dev"

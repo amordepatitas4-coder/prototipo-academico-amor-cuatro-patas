@@ -1,0 +1,11 @@
+{
+  "name": "prototipo-academico-amor-cuatro-patas",
+  "private": true,
+  "type": "module",
+  "description": "Prototipo académico de la Fundación Amor de Cuatro Patas (Taller de Diseño de Sistemas)",
+  "scripts": {
+    "dev": "node tools/dev-server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "deploy": "npx wrangler deploy"
+  }
+}
