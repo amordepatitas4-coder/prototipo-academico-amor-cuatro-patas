@@ -163,12 +163,6 @@ Esta incluye:
 - Cambios respecto de la versión anterior.
 - Alcance y limitaciones del prototipo.
 
-### Documentos de referencia
-
-- [Arquitectura del sistema](docs/arquitectura.md)
-- [Documentación de la semana 6](docs/semana6/)
-- [Casos de prueba](docs/semana6/casos-de-prueba.md)
-- [Alcance y limitaciones](docs/semana6/limitaciones.md)
 
 ## 11. Alcance académico
 
