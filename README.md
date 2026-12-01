@@ -1,152 +1,185 @@
-# Prototipo académico · Fundación Amor de Cuatro Patas
 
-Prototipo desarrollado para la asignatura **Taller de Diseño de Sistemas (ISI601)**, con la Fundación Amor de Cuatro Patas como caso de estudio. Es independiente del sistema real de la Fundación: usa su propio proyecto Supabase, su propio Cloudflare Worker y solo datos ficticios.
+# Sistema Web de Gestión de Rescate y Adopción Animal
 
-> Uso exclusivamente académico. Los pagos se realizan en el ambiente de integración de Transbank, sin cargos reales.
+## Fundación Amor de Cuatro Patas
 
-**Prototipo publicado (semana 6):** <https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev/>
+### Prototipo académico – Taller de Diseño de Sistemas
 
-## Versiones
+| Información académica | Detalle |
+|---|---|
+| Institución | AIEP |
+| Carrera | Ingeniería en Informática |
+| Módulo | ISI601 – Taller de Diseño de Sistemas |
+| Docente | Marcelo Aedo S. |
+| Integrantes | Karla Pesce R., Jaime Codoceo C. y Sergio Molina V. |
+| Periodo | 2026 |
 
-| Versión | Rama / etiqueta | Alcance |
+## 1. Descripción del proyecto
+
+El presente repositorio contiene el prototipo académico del Sistema Web de Gestión de Rescate y Adopción Animal, desarrollado a partir de los requerimientos identificados en la Fundación Amor de Cuatro Patas.
+
+El proyecto busca facilitar la gestión de información relacionada con animales rescatados, atenciones sanitarias, adoptantes, adopciones y gastos, además de proporcionar un espacio público destinado a la realización de aportes solidarios.
+
+Para efectos académicos, se implementó un ambiente independiente del sistema original de la Fundación, reutilizando los modelos de datos, diseños y reglas de negocio desarrollados previamente.
+
+> Este prototipo utiliza exclusivamente datos ficticios. Las transacciones de Webpay Plus se realizan en ambiente de integración, sin efectuar cobros reales.
+
+## 2. Objetivos
+
+### Objetivo general
+
+Diseñar e implementar un prototipo web funcional que permita aplicar los conocimientos adquiridos durante el módulo Taller de Diseño de Sistemas, integrando el diseño de entradas, procesamiento y salidas de información.
+
+### Objetivos específicos
+
+- Aplicar métodos de captura y entrada de datos.
+- Implementar formularios electrónicos y controles GUI.
+- Incorporar controles internos que favorezcan la integridad y seguridad de la información.
+- Integrar una base de datos relacional y servicios externos.
+- Generar indicadores y reportes a partir de la información almacenada.
+- Aplicar criterios de calidad basados en la norma ISO/IEC 25010:2023.
+- Utilizar herramientas de control de versiones para facilitar el desarrollo colaborativo.
+
+## 3. Acceso a los prototipos
+
+| Versión | Acceso |
+|---|---|
+| Semana 5 – Diseño de salidas | [Acceder al prototipo](https://webpay-test.amordepatitas4.workers.dev/) |
+| Semana 6 – Diseño de entradas y controles | [Acceder al prototipo](https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev/#/) |
+
+El área pública se encuentra disponible sin necesidad de autenticación.
+
+Para acceder a las funcionalidades administrativas de la semana 6, se requiere una cuenta de prueba autorizada, cuyas credenciales serán proporcionadas al docente de manera independiente.
+
+## 4. Evolución del proyecto
+
+El prototipo se desarrolló progresivamente, considerando los contenidos y objetivos de aprendizaje de cada semana del módulo.
+
+| Semana | Etapa | Actividades desarrolladas |
 |---|---|---|
-| Semana 5 | `main`, etiqueta `v0.5.0` | Salidas del sistema: portal público, catálogo de aportes, carrito, comprobantes, reportes de demostración y Webpay Plus en integración |
-| Semana 6 | `main`, etiqueta `v0.6.0` (desarrollo en `develop`) | Entradas del sistema: autenticación, formularios de animales, atenciones, adoptantes, adopciones y gastos; panel y reportes con datos reales; controles internos y controles GUI |
+| 1 | Análisis del sistema | Identificación de necesidades y requerimientos. |
+| 2 | Modelamiento de procesos | Elaboración de diagramas de flujo de datos. |
+| 3 | Arquitectura y base de datos | Diseño de arquitectura informática y modelo de datos. |
+| 4 | Diseño físico | Optimización del modelo relacional, diccionario de datos y scripts SQL. |
+| 5 | Diseño de salidas | Desarrollo del portal público, reportes e integración con Webpay Plus. |
+| 6 | Diseño de entradas | Implementación de formularios, autenticación, controles internos, controles GUI y criterios de calidad. |
 
-## Funcionalidades de la semana 6
+## 5. Funcionalidades del prototipo
 
-- **Área pública** (sin cuenta): inicio, catálogo de aportes solidarios, carrito, pago con Webpay Plus (integración) y comprobantes firmados. Incluye un botón de acceso a la administración.
-- **Autenticación:** inicio y cierre de sesión con Supabase Auth; solo ingresan usuarias activas registradas en `public.usuario`. Las rutas `#/admin/*` están protegidas.
-- **Panel de indicadores:** animales registrados, atenciones sanitarias, adopciones vigentes, gastos del mes, animales por estado y próximos controles sanitarios.
-- **Animales:** listado con búsqueda y filtros, ficha con historial de estados, registro mediante la RPC `registrar_animal` (estado inicial «Rescatado»), edición de datos descriptivos y fotografía opcional en Storage.
-- **Atenciones sanitarias:** registro y edición, con fecha de próximo control.
-- **Adoptantes:** registro y edición con validación de RUT y detección de duplicados.
-- **Adopciones:** registro con la RPC `registrar_adopcion`, solo para animales elegibles y con confirmación previa.
-- **Gastos:** registro y edición; asignación a animales con la RPC `asignar_gasto_animal` y control del saldo disponible.
-- **Reportes:** resumen, detalle filtrable y excepciones, imprimibles desde el navegador.
-- **Controles:** validación junto al campo, prevención de doble envío, traducción de errores de la base, RLS y permisos por columna en Supabase, CSP sin `unsafe-inline`.
+### Área pública
 
-El detalle está en [docs/semana6/](docs/semana6/). Las funcionalidades fuera del alcance y las limitaciones conocidas están en [docs/semana6/limitaciones.md](docs/semana6/limitaciones.md).
+- Página de inicio.
+- Catálogo de aportes solidarios.
+- Carrito de aportes.
+- Integración con Webpay Plus en ambiente de pruebas.
+- Comprobantes de transacciones.
 
-## Tecnologías
+### Área administrativa
 
-HTML, CSS y JavaScript con módulos ES, sin frameworks · Cloudflare Workers con Static Assets · Supabase (PostgreSQL, Auth, RLS y Storage) · Webpay Plus (integración) · `node:test` para las pruebas.
+| Módulo | Funcionalidad |
+|---|---|
+| Autenticación | Inicio y cierre de sesión de usuarios autorizados. |
+| Panel administrativo | Visualización de indicadores de gestión. |
+| Animales | Registro, consulta, edición, fotografías e historial de estados. |
+| Atenciones sanitarias | Registro y edición de atenciones y próximos controles. |
+| Adoptantes | Registro y edición de antecedentes, validación de RUT y control de duplicidad. |
+| Adopciones | Registro de adopciones y aplicación de reglas de negocio. |
+| Gastos | Registro, edición y asignación de gastos a animales. |
+| Reportes | Consulta de informes de resumen, detalle y excepciones. |
 
-## Estructura
+## 6. Arquitectura y tecnologías
 
-```
-public/            Frontend publicado como archivos estáticos (index.html, css/, js/)
-  js/config/       Cliente de Supabase (la URL y la clave las entrega el Worker en /js/config/env.js)
-  js/core/         Sesión, rutas, formularios, errores, formato y validaciones compartidas
-  js/services/     Acceso a datos por entidad (consultas y funciones RPC de Supabase)
-  js/components/   Componentes de interfaz reutilizables
-  js/modules/      Módulos funcionales: public, auth, dashboard, animals, health, adopters, adoptions, expenses, reports
-src/               Cloudflare Worker: index.js (rutas y configuración) y webpay.js (integración de la semana 5)
-supabase/          Scripts 01–07 para crear y verificar la base de datos académica
-docs/              Arquitectura y documentación académica (docs/semana6/)
-tests/             Pruebas automáticas (node --test)
-tools/             Servidor local de desarrollo
-wrangler.toml      Configuración del Worker
-```
+El prototipo utiliza una arquitectura cliente-servidor con separación lógica de responsabilidades y una organización modular de sus funcionalidades.
 
-La arquitectura completa está en [docs/arquitectura.md](docs/arquitectura.md).
+| Tecnología | Aplicación |
+|---|---|
+| HTML, CSS y JavaScript | Interfaces, formularios e interactividad. |
+| PostgreSQL | Almacenamiento, integridad y procesamiento de datos. |
+| Supabase | Servicios de base de datos, autenticación y almacenamiento de fotografías. |
+| Cloudflare Workers | Publicación de la aplicación e integración con servicios externos. |
+| Webpay Plus | Procesamiento de pagos en ambiente de pruebas. |
+| Git y GitHub | Control de versiones y desarrollo colaborativo. |
 
-## Base de datos
+La documentación detallada de la arquitectura se encuentra disponible en [docs/arquitectura.md](docs/arquitectura.md).
 
-Los scripts de `supabase/` se ejecutan en orden en el SQL Editor de un proyecto Supabase nuevo (ver [supabase/LEEME.md](supabase/LEEME.md)). El prototipo no modifica la estructura de la base: usa sus restricciones, funciones RPC, trigger y políticas RLS.
+## 7. Métodos de entrada y controles
 
-## Ejecución local
+El diseño de entradas considera formularios electrónicos, campos de texto, campos numéricos, selectores de fechas, listas desplegables y recuperación de información previamente almacenada.
 
-Requiere Node.js 20 o superior. No hay dependencias que instalar.
+Para favorecer la calidad de los datos se incorporaron los siguientes controles:
 
-```bash
-npm run dev
-```
+- Validación de campos obligatorios y formatos.
+- Validación de RUT y prevención de registros duplicados.
+- Control de rangos y valores permitidos.
+- Restricciones de integridad referencial.
+- Aplicación de reglas de negocio.
+- Autenticación y autorización de usuarios.
+- Políticas de seguridad a nivel de registros (RLS).
+- Prevención del envío duplicado de formularios.
+- Mensajes de error y confirmación.
+- Componentes gráficos y navegación consistente.
 
-Abre `http://localhost:8787`. El servidor local sirve `public/` y entrega las demás rutas al Worker real, con las variables de `wrangler.toml`. Para probar Webpay en local, copia `.dev.vars.example` como `.dev.vars` y completa los secretos (el archivo está excluido de Git).
+Estos mecanismos permiten complementar los controles de la interfaz con las restricciones y reglas implementadas en la base de datos.
 
-```bash
-npm test
-```
+## 8. Calidad del software
 
-## Publicación en Cloudflare (Worker nuevo, independiente de la semana 5)
+Para orientar el diseño y desarrollo del prototipo se utilizó como referencia la norma ISO/IEC 25010:2023, correspondiente al modelo de calidad del producto de software.
 
-El Worker de la semana 5 (`webpay-test`) no se modifica. Este prototipo se publica con otro nombre: `prototipo-academico-amor-cuatro-patas`.
+Se priorizaron las siguientes características:
 
-Hay dos formas de publicar. La opción A es la recomendada.
+| Característica | Aplicación |
+|---|---|
+| Adecuación funcional | Implementación de las funcionalidades definidas en el alcance. |
+| Capacidad de interacción | Formularios comprensibles y controles GUI. |
+| Fiabilidad | Validaciones, restricciones y manejo de errores. |
+| Seguridad | Autenticación, autorización y protección de información. |
+| Mantenibilidad | Organización modular, documentación y control de versiones. |
 
-### Opción A: desde GitHub (despliegue automático)
+La utilización de esta norma corresponde a la aplicación de criterios de calidad dentro del proceso de desarrollo académico y no implica una certificación formal del producto.
 
-Cloudflare Workers Builds publica el Worker cada vez que se sube un commit a la rama de producción.
+## 9. Organización del repositorio
 
-1. **Subir la rama** a GitHub:
-   ```bash
-   git push -u origin develop
-   ```
-2. En Cloudflare: **Workers & Pages → Create → Import a repository**. Autorizar el acceso a GitHub y elegir `amordepatitas4-coder/prototipo-academico-amor-cuatro-patas`.
-3. **Configurar el proyecto:**
-   | Campo | Valor |
-   |---|---|
-   | Nombre del Worker | `prototipo-academico-amor-cuatro-patas` (debe coincidir con `name` en `wrangler.toml`) |
-   | Rama de producción | `develop` mientras el prototipo está en revisión; `main` después de validarlo y fusionarlo |
-   | Comando de build | vacío (no hay compilación) |
-   | Comando de deploy | `npx wrangler deploy` |
-4. Guardar y desplegar. Al terminar, copiar la URL asignada (`https://prototipo-academico-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`).
-5. **Cargar los secretos** en el Worker: **Settings → Variables and Secrets → Add**, tipo *Secret*:
-   - `TBK_API_KEY`: la llave secreta de integración que Transbank publica para el comercio de pruebas `597055555532`. Es la misma que usa el Worker de la semana 5.
-   - `ORDER_SIGNING_SECRET`: una cadena aleatoria nueva (ver el comando de generación en la opción B, paso 4).
+| Directorio | Contenido |
+|---|---|
+| `public/` | Interfaces, estilos, componentes y módulos funcionales. |
+| `src/` | Servicios e integración con Webpay Plus. |
+| `supabase/` | Scripts de la base de datos académica. |
+| `docs/` | Documentación de arquitectura y desarrollo académico. |
+| `tests/` | Pruebas automatizadas del prototipo. |
 
-   Los secretos se conservan entre despliegues y nunca se guardan en GitHub.
-6. **Actualizar `APP_ORIGIN`** en `wrangler.toml` con la URL del paso 4: con `https://`, sin barra final y sin rutas. Hacer commit y push; Cloudflare vuelve a publicar automáticamente.
-7. **Verificar** como en la opción B, paso 6.
+El repositorio mantiene un historial de modificaciones que permite identificar los avances realizados durante las semanas 5 y 6.
 
-Cada despliegue aplica las variables de texto de `wrangler.toml` y reemplaza las que se hayan cambiado en el panel; por eso esas variables se modifican siempre en el archivo. Todo lo que se sube a la rama de producción se publica de inmediato.
+## 10. Documentación académica
 
-### Opción B: desde el computador con Wrangler
+La documentación complementaria de la semana 6 se encuentra disponible en [docs/semana6/](docs/semana6/).
 
-1. **Iniciar sesión en Cloudflare** desde la carpeta del repositorio:
-   ```bash
-   npx wrangler login
-   ```
-2. **Primer despliegue**, para obtener la dirección del Worker:
-   ```bash
-   npx wrangler deploy
-   ```
-   Al terminar, Wrangler muestra una URL como `https://prototipo-academico-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`. Cópiala.
-3. **Actualizar `APP_ORIGIN`** en `wrangler.toml` con esa URL exacta: con `https://`, sin barra final y sin rutas. Webpay usa esta dirección para volver al prototipo.
-4. **Cargar los secretos** (Wrangler los pide por teclado; nunca se escriben en archivos):
-   ```bash
-   npx wrangler secret put TBK_API_KEY
-   ```
-   ```bash
-   npx wrangler secret put ORDER_SIGNING_SECRET
-   ```
-   - `TBK_API_KEY`: la llave secreta de integración que Transbank publica para el comercio de pruebas `597055555532`. Es la misma que usa el Worker de la semana 5.
-   - `ORDER_SIGNING_SECRET`: una cadena aleatoria nueva. Puedes generarla con:
-     ```bash
-     node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-     ```
-5. **Desplegar nuevamente** para aplicar `APP_ORIGIN`:
-   ```bash
-   npx wrangler deploy
-   ```
-6. **Verificar**:
-   - `https://…workers.dev/api/health` debe responder `{"configured":true,"environment":"integration"}`.
-   - `https://…workers.dev/js/config/env.js` debe mostrar la URL del proyecto Supabase académico.
-   - Iniciar sesión con la cuenta de prueba y ejecutar los casos de [docs/semana6/casos-de-prueba.md](docs/semana6/casos-de-prueba.md).
-7. **Supabase** (opcional): en Authentication → URL Configuration, registrar la URL del Worker como *Site URL*.
+Esta incluye:
 
-Variables del Worker:
+- Inventario de formularios.
+- Métodos de entrada y controles implementados.
+- Aplicación de la norma ISO/IEC 25010:2023.
+- Casos de prueba y resultados.
+- Componentes reutilizados.
+- Cambios respecto de la versión anterior.
+- Alcance y limitaciones del prototipo.
 
-| Variable | Tipo | Dónde se define |
-|---|---|---|
-| `TBK_API_URL`, `TBK_COMMERCE_CODE` | Texto (integración) | `wrangler.toml` |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Texto público (protegido por RLS) | `wrangler.toml` |
-| `APP_ORIGIN` | Texto | `wrangler.toml` (opción A paso 6, opción B paso 3) |
-| `TBK_API_KEY`, `ORDER_SIGNING_SECRET` | **Secretos** | Panel de Cloudflare (opción A) o `wrangler secret put` (opción B) |
+### Documentos de referencia
 
-El Worker solo entrega al navegador una clave pública de Supabase: si se configura una clave secreta, responde con valores vacíos. La clave `service_role` nunca se usa.
+- [Arquitectura del sistema](docs/arquitectura.md)
+- [Documentación de la semana 6](docs/semana6/)
+- [Casos de prueba](docs/semana6/casos-de-prueba.md)
+- [Alcance y limitaciones](docs/semana6/limitaciones.md)
 
-## Documentación de la semana 6
+## 11. Alcance académico
 
-En [docs/semana6/](docs/semana6/): inventario de formularios, matriz de métodos de entrada y controles, matriz ISO/IEC 25010, casos de prueba con resultados, componentes reutilizados, cambios respecto de la semana 5 y limitaciones.
+El prototipo constituye una implementación funcional destinada a demostrar la aplicación práctica de los contenidos del módulo Taller de Diseño de Sistemas.
+
+Su desarrollo se realiza de manera independiente del sistema original de la Fundación, permitiendo evaluar las funcionalidades, controles y decisiones de diseño sin intervenir su información ni sus operaciones.
+
+Las funcionalidades no contempladas en esta etapa podrán ser incorporadas posteriormente, de acuerdo con los requerimientos y necesidades de la organización.
+
+---
+
+**AIEP – Ingeniería en Informática**
+
+Taller de Diseño de Sistemas · 2026
