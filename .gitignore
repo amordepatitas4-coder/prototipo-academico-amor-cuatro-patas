@@ -1,0 +1,21 @@
+# Variables y secretos locales (Cloudflare Workers / entorno)
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example
+
+# Herramientas de Cloudflare y dependencias
+.wrangler/
+node_modules/
+
+# Registros y archivos temporales
+*.log
+*.tmp
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
