@@ -1,6 +1,6 @@
 # Cloudflare Worker del prototipo académico (semana 6).
 # Es independiente del Worker de la semana 5 (webpay-test), que no se modifica.
-name = "prototipo-amor-cuatro-patas"
+name = "prototipo-academico-amor-cuatro-patas"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
 
@@ -16,5 +16,5 @@ TBK_API_URL = "https://webpay3gint.transbank.cl"
 TBK_COMMERCE_CODE = "597055555532"
 SUPABASE_URL = "https://wrhnwvhgvertvykfckth.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_HhWkRGjTF-sZ8jAD7iYqVw_QR9_8bbW"
-# Dirección pública del Worker; se completa después del primer despliegue (ver README).
-APP_ORIGIN = "https://prototipo-amor-cuatro-patas.CUENTA.workers.dev"
+# Dirección pública exacta del Worker (https, sin barra final). Webpay vuelve a esta dirección.
+APP_ORIGIN = "https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev"

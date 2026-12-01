@@ -59,7 +59,7 @@ npm test
 
 ## Publicación en Cloudflare (Worker nuevo, independiente de la semana 5)
 
-El Worker de la semana 5 (`webpay-test`) no se modifica. Este prototipo se publica con otro nombre: `prototipo-amor-cuatro-patas`.
+El Worker de la semana 5 (`webpay-test`) no se modifica. Este prototipo se publica con otro nombre: `prototipo-academico-amor-cuatro-patas`.
 
 Hay dos formas de publicar. La opción A es la recomendada.
 
@@ -75,11 +75,11 @@ Cloudflare Workers Builds publica el Worker cada vez que se sube un commit a la 
 3. **Configurar el proyecto:**
    | Campo | Valor |
    |---|---|
-   | Nombre del Worker | `prototipo-amor-cuatro-patas` (debe coincidir con `name` en `wrangler.toml`) |
+   | Nombre del Worker | `prototipo-academico-amor-cuatro-patas` (debe coincidir con `name` en `wrangler.toml`) |
    | Rama de producción | `develop` mientras el prototipo está en revisión; `main` después de validarlo y fusionarlo |
    | Comando de build | vacío (no hay compilación) |
    | Comando de deploy | `npx wrangler deploy` |
-4. Guardar y desplegar. Al terminar, copiar la URL asignada (`https://prototipo-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`).
+4. Guardar y desplegar. Al terminar, copiar la URL asignada (`https://prototipo-academico-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`).
 5. **Cargar los secretos** en el Worker: **Settings → Variables and Secrets → Add**, tipo *Secret*:
    - `TBK_API_KEY`: la llave secreta de integración que Transbank publica para el comercio de pruebas `597055555532`. Es la misma que usa el Worker de la semana 5.
    - `ORDER_SIGNING_SECRET`: una cadena aleatoria nueva (ver el comando de generación en la opción B, paso 4).
@@ -100,7 +100,7 @@ Cada despliegue aplica las variables de texto de `wrangler.toml` y reemplaza las
    ```bash
    npx wrangler deploy
    ```
-   Al terminar, Wrangler muestra una URL como `https://prototipo-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`. Cópiala.
+   Al terminar, Wrangler muestra una URL como `https://prototipo-academico-amor-cuatro-patas.TU-SUBDOMINIO.workers.dev`. Cópiala.
 3. **Actualizar `APP_ORIGIN`** en `wrangler.toml` con esa URL exacta: con `https://`, sin barra final y sin rutas. Webpay usa esta dirección para volver al prototipo.
 4. **Cargar los secretos** (Wrangler los pide por teclado; nunca se escriben en archivos):
    ```bash

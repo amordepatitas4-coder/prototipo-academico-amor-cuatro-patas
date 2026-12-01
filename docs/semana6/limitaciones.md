@@ -27,6 +27,6 @@
 
 ## Configuración
 
-- `APP_ORIGIN` en `wrangler.toml` contiene un valor provisional (`CUENTA`). Debe reemplazarse por la dirección real del Worker después del primer despliegue (paso 3 del README).
+- `APP_ORIGIN` en `wrangler.toml` apunta a `https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev`. Si el Worker cambia de nombre o de cuenta, debe actualizarse con la nueva dirección exacta.
 - La URL y la clave publicable de Supabase están en `wrangler.toml`. Son públicas por diseño (la seguridad depende de RLS), pero si se cambia de proyecto deben actualizarse ahí.
 - `TBK_API_KEY` y `ORDER_SIGNING_SECRET` deben cargarse con `wrangler secret put`; nunca en archivos versionados.

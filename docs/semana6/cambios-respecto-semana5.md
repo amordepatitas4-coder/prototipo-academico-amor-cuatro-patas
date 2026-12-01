@@ -33,7 +33,7 @@ La semana 5 está conservada en la rama `main` y en la etiqueta `v0.5.0`. La sem
 | Exportación | `handleWebpay(request, env)` en lugar de `export default`; `src/index.js` enruta `/test` y `/api/*` |
 | Configuración pública | Nuevo: `/js/config/env.js` entrega la URL y la clave publicable de Supabase; rechaza claves secretas o `service_role` |
 | Lógica de pagos | Sin cambios: validación de monto, firma HMAC, confirmación y comprobante firmado |
-| Nombre del Worker | `prototipo-amor-cuatro-patas` (nuevo); el Worker de la semana 5 desplegado no se modificó |
+| Nombre del Worker | `prototipo-academico-amor-cuatro-patas` (nuevo); el Worker de la semana 5 desplegado no se modificó |
 
 ## Seguridad
 
