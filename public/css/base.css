@@ -104,7 +104,7 @@ td, th { padding: 14px; border-bottom: 1px solid var(--borde); text-align: left;
 th { background: var(--superficie-cabecera); color: var(--color-marca); font-weight: 600; }
 tbody tr:nth-child(even) { background: var(--superficie-alterna); }
 caption { text-align: left; font-weight: 600; color: var(--texto-titulo); padding: 0 0 6px; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; position: relative; }   /* contiene el texto .sr-only: no ensancha la página */
 
 /* Pie: el relleno inferior evita que el botón flotante tape su texto */
 footer { text-align: center; padding: 25px 25px 5.5rem; color: var(--texto-suave); font-size: 0.8125rem; }

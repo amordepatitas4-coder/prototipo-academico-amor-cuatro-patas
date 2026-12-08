@@ -1,0 +1,217 @@
+/* Panel de accesibilidad y preferencias visuales (semana 7).
+   Las preferencias se aplican como atributos de <html> (core/preferences.js) y aquí se traducen en
+   variables de tokens.css y en reglas puntuales. Todo el texto está en rem, por lo que el tamaño
+   escala desde la raíz sin zoom ni transformaciones. Se carga al final para tener prioridad. */
+
+/* ================================================================ tamaño del texto (WCAG 1.4.4) */
+html[data-texto="125"] { font-size: 125%; }
+html[data-texto="150"] { font-size: 150%; }
+html[data-texto="175"] { font-size: 175%; }
+html[data-texto="200"] { font-size: 200%; }
+
+/* ================================================================ alto contraste
+   Negro sobre blanco en los componentes propios (formularios, tablas, botones, insignias,
+   indicadores, mensajes y diálogos). No afecta a Webpay, que es un sitio externo. */
+html[data-contraste="alto"] {
+  --color-marca: #000000;
+  --color-marca-oscuro: #000000;
+  --color-acento: #000000;
+  --hero-fondo: #000000;
+  --hero-texto: #ffffff;
+  --hero-texto-suave: #ffffff;
+  --hero-detalle: #ffffff;
+
+  --fondo: #ffffff;
+  --superficie: #ffffff;
+  --superficie-suave: #ffffff;
+  --superficie-marca: #ffffff;
+  --superficie-cabecera: #ffffff;
+  --superficie-alterna: #ffffff;
+  --superficie-icono: #ffffff;
+  --superficie-pista: #ffffff;
+  --superficie-solo-lectura: #ededed;
+
+  --texto: #000000;
+  --texto-titulo: #000000;
+  --texto-suave: #000000;
+  --texto-sobre-marca: #ffffff;
+  --texto-obligatorio: #000000;
+
+  --borde: #000000;
+  --borde-control: #000000;
+
+  --foco: #000000;
+  --foco-sobre-oscuro: #ffffff;
+
+  --exito-texto: #000000; --exito-fondo: #ffffff; --exito-borde: #000000;
+  --aviso-texto: #000000; --aviso-fondo: #ffffff; --aviso-borde: #000000;
+  --error-texto: #000000; --error-fondo: #ffffff; --error-borde: #000000;
+  --info-texto: #000000;  --info-fondo: #ffffff;  --info-borde: #000000;
+  --error-campo-fondo: #ffffff;
+  --error-campo-texto: #000000;
+
+  --insignia-texto: #000000; --insignia-fondo: #ffffff;
+  --insignia-rescatado-texto: #000000; --insignia-rescatado-fondo: #ffffff;
+  --insignia-tratamiento-texto: #000000; --insignia-tratamiento-fondo: #ffffff;
+  --insignia-hogar-texto: #000000; --insignia-hogar-fondo: #ffffff;
+  --insignia-disponible-texto: #000000; --insignia-disponible-fondo: #ffffff;
+  --insignia-adoptado-texto: #ffffff; --insignia-adoptado-fondo: #000000;
+  --insignia-borde: #000000;
+
+  --toast-exito: #000000;
+  --toast-error: #000000;
+  --toast-aviso: #000000;
+  --toast-info: #000000;
+  --toast-texto: #ffffff;
+  --toast-borde: #ffffff;
+
+  --enlace-resaltado-fondo: #ffff00;
+  --enlace-resaltado-texto: #000000;
+
+  --sombra: none;
+  --sombra-flotante: 0 0 0 2px #000000;
+}
+html[data-contraste="alto"] a:not(.button) { text-decoration: underline; }
+html[data-contraste="alto"] ::placeholder { color: #4a4a4a; }
+html[data-contraste="alto"] button:hover,
+html[data-contraste="alto"] a.button:hover { text-decoration: underline; }
+html[data-contraste="alto"] .track { border: 1px solid #000000; }
+html[data-contraste="alto"] .alert { border-width: 2px; }
+html[data-contraste="alto"] .test-banner { border-bottom: 2px solid #000000; }
+html[data-contraste="alto"] dialog { border: 3px solid #000000; }
+html[data-contraste="alto"] dialog::backdrop { background: #000000b3; }
+html[data-contraste="alto"] .product-art { background: #ffffff; border: 1px solid #000000; }
+
+/* ================================================================ mayor espaciado del texto (WCAG 1.4.12)
+   Interlineado ≥ 1,5; espacio entre párrafos ≥ 2 veces el tamaño; letras 0,12 em; palabras 0,16 em. */
+html[data-espaciado="amplio"] body,
+html[data-espaciado="amplio"] body * {
+  line-height: 1.6 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+html[data-espaciado="amplio"] p { margin-bottom: 2em; }
+
+/* ================================================================ resaltar enlaces */
+html[data-enlaces="resaltar"] a {
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 0.2em;
+}
+html[data-enlaces="resaltar"] a:not(.button):not(.skip-link) {
+  background: var(--enlace-resaltado-fondo);
+  color: var(--enlace-resaltado-texto) !important;
+  padding: 0 0.15em;
+  border-radius: 3px;
+}
+html[data-enlaces="resaltar"] a.button { border-width: 2px; border-style: dashed; }
+
+/* ================================================================ foco reforzado (WCAG 2.4.13 como referencia)
+   Contorno más grueso y un anillo blanco y negro que se distingue sobre cualquier fondo. */
+html[data-foco="reforzado"] {
+  --foco-ancho: 4px;
+  --foco-separacion: 3px;
+  --foco-halo: 0 0 0 9px #ffffff, 0 0 0 12px #000000;
+}
+
+/* ================================================================ panel flotante */
+.a11y-widget { position: fixed; left: 16px; bottom: 16px; z-index: 70; font-size: 1rem; }
+
+.a11y-toggle {
+  display: grid;
+  place-items: center;
+  /* Tamaño fijo en px (52 px ≥ 44 px): el botón no crece con el texto, para no tapar contenido al 200 %. */
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--a11y-boton);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  box-shadow: var(--sombra-flotante);
+}
+.a11y-toggle:hover { background: var(--a11y-boton-hover); }
+.a11y-toggle:focus-visible { outline: var(--foco-ancho) solid var(--foco); outline-offset: var(--foco-separacion); }
+.a11y-icon { width: 62%; height: 62%; }
+
+.a11y-panel {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  width: min(22rem, calc(100vw - 32px));
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 2px solid var(--a11y-boton);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-flotante);
+}
+html[data-contraste="alto"] .a11y-panel { border-color: #000000; }
+.a11y-panel[hidden] { display: none; }
+
+.a11y-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--borde);
+  position: sticky;
+  top: 0;
+  background: var(--superficie);
+}
+.a11y-head h2 { margin: 0; font-size: 1.125rem; color: var(--texto-titulo); }
+.a11y-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+
+.a11y-label { margin: 0 0 6px; font-weight: 700; font-size: 0.9375rem; color: var(--texto); padding: 0; }
+.a11y-stepper { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.a11y-stepper button { min-height: 44px; flex: 1 1 7rem; }
+.a11y-stepper button[aria-disabled="true"] { opacity: .6; cursor: not-allowed; }
+.a11y-value { min-width: 4.5ch; text-align: center; font-weight: 700; font-size: 1.125rem; }
+
+.a11y-options { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.a11y-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+.a11y-option input { width: 1.375rem; height: 1.375rem; margin: 0; flex-shrink: 0; accent-color: var(--a11y-boton); }
+html[data-contraste="alto"] .a11y-option input { accent-color: #000000; }
+.a11y-option-name { flex: 1 1 8rem; font-weight: 600; }
+.a11y-option-state { font-size: 0.8125rem; color: var(--texto-suave); }
+.a11y-option:has(input:checked) { border-width: 2px; border-color: var(--a11y-boton); }
+html[data-contraste="alto"] .a11y-option:has(input:checked) { border-color: #000000; }
+.a11y-option:has(input:checked) .a11y-option-state { font-weight: 700; color: var(--texto); }
+.a11y-reset { min-height: 44px; }
+.a11y-status { margin: 0; font-size: 0.875rem; min-height: 1.4em; }
+
+/* Mientras el panel está abierto, las páginas pueden desplazarse lo suficiente para no quedar ocultas */
+html:has(.a11y-panel:not([hidden])) body { padding-bottom: min(60vh, 28rem); }
+
+/* Pantallas angostas: el panel se muestra como hoja inferior de ancho completo */
+@media (max-width: 37.5em) {
+  .a11y-widget { left: 12px; bottom: 12px; }
+  .a11y-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 75vh;
+    border-radius: var(--radio-lg) var(--radio-lg) 0 0;
+    border-width: 2px 0 0;
+  }
+}
+
+@media print {
+  .a11y-widget { display: none !important; }
+}

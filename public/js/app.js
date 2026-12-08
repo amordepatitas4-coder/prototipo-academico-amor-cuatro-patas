@@ -4,6 +4,7 @@ import { createRouter } from './core/router.js';
 import { createSession } from './core/session.js';
 import { html, render, loadingState, toast, confirmDialog } from './components/ui.js';
 import { hasUnsavedChanges, releaseForm } from './core/unsaved.js';
+import { initA11yPanel } from './components/a11y-panel.js';
 import * as portal from './modules/public/portal.js';
 import { viewLogin } from './modules/auth/login.js';
 import { viewDashboard } from './modules/dashboard/dashboard.js';
@@ -162,6 +163,7 @@ session?.subscribe((state) => {
 
 window.addEventListener('portal:cart', () => { if (current?.route?.area !== 'admin') renderChrome('public', current?.path ?? '/'); });
 
+initA11yPanel();
 session?.start();
 portal.init(router);
 router.start();
