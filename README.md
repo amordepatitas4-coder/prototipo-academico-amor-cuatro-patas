@@ -12,6 +12,34 @@ Prototipo desarrollado para la asignatura **Taller de Diseño de Sistemas (ISI60
 |---|---|---|
 | Semana 5 | `main`, etiqueta `v0.5.0` | Salidas del sistema: portal público, catálogo de aportes, carrito, comprobantes, reportes de demostración y Webpay Plus en integración |
 | Semana 6 | `main`, etiqueta `v0.6.0` (desarrollo en `develop`) | Entradas del sistema: autenticación, formularios de animales, atenciones, adoptantes, adopciones y gastos; panel y reportes con datos reales; controles internos y controles GUI |
+| Semana 7 | `develop` (en revisión; aún sin fusionar ni etiquetar) | Reglas de diseño de interfaz, factores humanos, ergonomía, inclusión y accesibilidad: correcciones de accesibilidad, mejoras de usabilidad, estilos con variables y `rem`, y panel de accesibilidad |
+
+## Evolución en la semana 7
+
+La semana 7 no agrega funciones de negocio: mejora **cómo** se usa el prototipo. Se mantuvieron sin cambios la base de datos, las RPC, las políticas RLS, las reglas de negocio, los servicios de datos, la autenticación, Webpay y el Worker.
+
+- **Accesibilidad base:** contraste de textos, bordes de campos y foco; indicador de foco único; foco que no se pierde al cancelar una confirmación ni al quitar aportes; diálogo con nombre accesible; mensajes emergentes que se pueden cerrar; nombres contextuales en «Ver», «Editar» y «Revisar»; leyendas en las tablas; carrito sin desborde a 320 px.
+- **Usabilidad (reglas de Nielsen):** título de pestaña por vista, lenguaje sin tecnicismos («Webpay – Ambiente de prueba», «Comprobantes de aportes»), botón «Ver reporte», filtros que se conservan al volver de una ficha, «Volver al listado» y aviso de cambios sin guardar.
+- **Estilos:** variables de diseño en `public/css/tokens.css` (se conservan `#780205` y `#FD054C`), tipografía en `rem` que respeta el tamaño de letra del navegador y diseño adaptable sin dimensiones rígidas.
+- **Panel de accesibilidad:** botón azul abajo a la izquierda con tamaño de texto de 100 a 200 %, alto contraste, mayor espaciado, enlaces resaltados, foco reforzado y restablecer. Las preferencias se recuerdan en el navegador.
+- **Pruebas:** 23 pruebas automáticas (10 nuevas) y pruebas en el navegador con teclado, 320 px, texto al 200 % y opciones combinadas.
+
+Documentación de la semana 7 en [docs/semana7/](docs/semana7/):
+
+| Documento | Contenido |
+|---|---|
+| [auditoria-inicial.md](docs/semana7/auditoria-inicial.md) | Resumen de la auditoría inicial (hallazgos H-01 a H-21 y mejoras M-01 a M-20) |
+| [matriz-nielsen.md](docs/semana7/matriz-nielsen.md) | Diez reglas de Nielsen, antes y después |
+| [usuarios-factores-humanos.md](docs/semana7/usuarios-factores-humanos.md) | Tipos de usuarios y factores humanos |
+| [ergonomia.md](docs/semana7/ergonomia.md) | Ergonomía aplicada |
+| [inclusion-accesibilidad.md](docs/semana7/inclusion-accesibilidad.md) | Fundamento de inclusión y accesibilidad (Ley N.º 20.422, accesibilidad y diseño universal) |
+| [panel-accesibilidad.md](docs/semana7/panel-accesibilidad.md) | Uso, arquitectura y accesibilidad del panel |
+| [matriz-wcag.md](docs/semana7/matriz-wcag.md) | Criterios WCAG 2.2 A y AA revisados, antes y después |
+| [hallazgos.md](docs/semana7/hallazgos.md) | Hallazgos corregidos y pendientes |
+| [casos-de-prueba.md](docs/semana7/casos-de-prueba.md) | Casos P-01 a P-18 y resultados, por tipo de prueba |
+| [limitaciones.md](docs/semana7/limitaciones.md) | Limitaciones |
+
+Este trabajo no afirma el cumplimiento completo de WCAG 2.2 ni de la Ley N.º 20.422.
 
 ## Funcionalidades de la semana 6
 
@@ -36,14 +64,15 @@ HTML, CSS y JavaScript con módulos ES, sin frameworks · Cloudflare Workers con
 
 ```
 public/            Frontend publicado como archivos estáticos (index.html, css/, js/)
+  css/             tokens.css (variables de diseño), estilos base y a11y.css (preferencias de accesibilidad)
   js/config/       Cliente de Supabase (la URL y la clave las entrega el Worker en /js/config/env.js)
   js/core/         Sesión, rutas, formularios, errores, formato y validaciones compartidas
   js/services/     Acceso a datos por entidad (consultas y funciones RPC de Supabase)
-  js/components/   Componentes de interfaz reutilizables
+  js/components/   Componentes de interfaz reutilizables (incluye el panel de accesibilidad)
   js/modules/      Módulos funcionales: public, auth, dashboard, animals, health, adopters, adoptions, expenses, reports
 src/               Cloudflare Worker: index.js (rutas y configuración) y webpay.js (integración de la semana 5)
 supabase/          Scripts 01–07 para crear y verificar la base de datos académica
-docs/              Arquitectura y documentación académica (docs/semana6/)
+docs/              Arquitectura y documentación académica (docs/semana6/, docs/semana7/)
 tests/             Pruebas automáticas (node --test)
 tools/             Servidor local de desarrollo
 wrangler.toml      Configuración del Worker

@@ -33,14 +33,19 @@ Las reglas de negocio críticas permanecen en PostgreSQL (funciones `registrar_a
 public/
   index.html                Punto de entrada único (área pública y administrativa)
   _headers                  Encabezados de seguridad de los archivos estáticos (CSP, X-Frame-Options…)
-  css/  base.css            Estilos de la semana 5 (identidad visual)
-        layout.css          Estructura: banda de prueba, encabezado, navegación, vistas
+  css/  tokens.css          Variables de diseño: colores, bordes, foco y radios (semana 7)
+        base.css            Identidad visual de la semana 5, con variables y tipografía en rem
+        layout.css          Estructura: banda de prueba, encabezado, navegación, vistas e indicador de foco
         components.css      Insignias, alertas, tablas, toasts, diálogos
         forms.css           Formularios, campos obligatorios y mensajes de validación
-  js/app.js                 Arranque, rutas, sesión y control de acceso
+        a11y.css            Panel de accesibilidad y preferencias visuales (semana 7)
+  js/a11y-init.js           Aplica las preferencias visuales antes de dibujar la página (script clásico)
+  js/app.js                 Arranque, rutas, títulos de pestaña, aviso de cambios sin guardar y control de acceso
   js/config/                supabase-client.js (cliente único) · env.js (lo genera el Worker)
-  js/core/                  router · session · forms · errors · format · domain · images
-  js/components/            ui (plantillas seguras, toast, confirmación) · fields · badges
+  js/core/                  router · session · forms · errors · format · domain · images ·
+                            preferences (preferencias de accesibilidad) · unsaved (cambios sin guardar) ·
+                            list-state (filtros de listados en la dirección)
+  js/components/            ui (plantillas seguras, toast, confirmación, anuncios) · fields · badges · a11y-panel
   js/services/              catalogs · animals · health · adoptions · expenses · reports
   js/modules/public/        portal.js: inicio, aportes, carrito, pago y comprobantes (semana 5)
   js/modules/auth/          login.js
