@@ -60,7 +60,7 @@ export function setButtonBusy(button, label = 'Procesando…') {
 
 // ------------------------------------------------------------ estados de pantalla
 export const loadingState = (text = 'Cargando información…') =>
-    html`<div class="state-block" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span> ${text}</div>`;
+    html`<div class="state-block" role="status"><span class="spinner" aria-hidden="true"></span> ${text}</div>`;
 
 export const emptyState = (title, text = '') =>
     html`<div class="state-block"><strong>${title}</strong>${text ? html`<p>${text}</p>` : ''}</div>`;
@@ -77,31 +77,84 @@ export function pageHeader(title, subtitle = '', actions = '') {
         ${actions ? html`<div class="actions">${actions}</div>` : ''}</div>`;
 }
 
+/** Texto visible solo para lectores de pantalla (nombre contextual de botones y enlaces). */
+export const srOnly = (text) => html`<span class="sr-only">${text}</span>`;
+
+// ------------------------------------------------------------ anuncios para lectores de pantalla
+// Las regiones #srStatus (cortés) y #srAlert (inmediata) existen desde la carga de la página,
+// por lo que los lectores de pantalla anuncian los cambios de forma confiable.
+export function announce(message, { assertive = false } = {}) {
+    const region = document.getElementById(assertive ? 'srAlert' : 'srStatus');
+    if (!region) return;
+    region.textContent = '';
+    // Pausa breve: permite repetir el mismo mensaje y que se anuncie de nuevo.
+    setTimeout(() => { region.textContent = message; }, 60);
+}
+
 // ------------------------------------------------------------ mensajes emergentes
-export function toast(message, type = 'success') {
+// Semana 7 (WCAG 2.2.1 y 3.3.1): todos los mensajes se pueden cerrar con el botón «Cerrar».
+// Los de éxito se ocultan solos tras 6 s (pausa mientras el puntero o el foco están sobre ellos);
+// los errores, las advertencias y los mensajes con información única (persist) permanecen hasta cerrarlos.
+const TOAST_LABELS = { success: 'Listo', error: 'Error', warning: 'Atención', info: 'Información' };
+const TOAST_DELAY = 6000;
+
+export function toast(message, type = 'success', { persist = type !== 'success' } = {}) {
     const region = document.getElementById('toasts');
     const item = document.createElement('div');
     item.className = `toast toast-${type}`;
-    item.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    item.textContent = message;
+    render(item, html`<div class="toast-text"><strong>${TOAST_LABELS[type] ?? TOAST_LABELS.info}</strong>${message}</div>
+        <button type="button" class="toast-close">Cerrar<span class="sr-only"> mensaje</span></button>`);
     region.append(item);
-    setTimeout(() => item.remove(), type === 'error' ? 8000 : 4500);
+    announce(`${TOAST_LABELS[type] ?? ''}: ${message}`, { assertive: type === 'error' });
+
+    let timer = null;
+    const close = () => {
+        clearTimeout(timer);
+        const hadFocus = item.contains(document.activeElement);
+        item.remove();
+        // Si el foco estaba en el mensaje, vuelve al título de la vista para no perderlo.
+        if (hadFocus) (document.querySelector('[data-page-title]') ?? document.getElementById('main'))?.focus();
+    };
+    item.querySelector('.toast-close').addEventListener('click', close);
+    if (!persist) {
+        const start = () => { clearTimeout(timer); timer = setTimeout(close, TOAST_DELAY); };
+        const pause = () => clearTimeout(timer);
+        item.addEventListener('mouseenter', pause);
+        item.addEventListener('mouseleave', () => { if (!item.contains(document.activeElement)) start(); });
+        item.addEventListener('focusin', pause);
+        item.addEventListener('focusout', (e) => { if (!item.contains(e.relatedTarget)) start(); });
+        start();
+    }
+    return close;
 }
 
 // ------------------------------------------------------------ confirmación de operaciones relevantes
+// Semana 7: el diálogo tiene nombre (título) y descripción (mensaje) accesibles, se cierra con Escape
+// (comportamiento nativo de <dialog>) y devuelve el foco al control que lo abrió.
 export function confirmDialog({ title, message, confirmLabel = 'Confirmar' }) {
     const dialog = document.getElementById('confirmDialog');
+    const opener = document.activeElement;
+    dialog.setAttribute('aria-labelledby', 'confirmDialogTitle');
+    dialog.setAttribute('aria-describedby', 'confirmDialogMessage');
     render(dialog, html`
         <form method="dialog" class="dialog-body">
-            <h3>${title}</h3>
-            <div>${message}</div>
+            <h3 id="confirmDialogTitle">${title}</h3>
+            <div id="confirmDialogMessage">${message}</div>
             <div class="actions">
                 <button value="cancel" class="secondary" type="submit">Cancelar</button>
                 <button value="ok" type="submit">${confirmLabel}</button>
             </div>
         </form>`);
     return new Promise((resolve) => {
-        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+        dialog.addEventListener('close', () => {
+            resolve(dialog.returnValue === 'ok');
+            // Si el control que abrió el diálogo sigue disponible, recupera el foco
+            // (si está bloqueado mientras se procesa, bindForm lo devuelve al terminar).
+            setTimeout(() => {
+                const lost = !document.activeElement || document.activeElement === document.body;
+                if (lost && opener?.isConnected && !opener.disabled) opener.focus();
+            }, 0);
+        }, { once: true });
         dialog.returnValue = 'cancel';
         dialog.showModal();
         dialog.querySelector('button[value="cancel"]').focus();

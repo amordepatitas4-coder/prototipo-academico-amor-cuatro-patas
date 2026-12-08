@@ -40,7 +40,7 @@ export async function viewDashboard(main, ctx) {
             </div>
             <div class="overview">
                 <h3>Próximos controles sanitarios</h3>
-                ${d.controles.length ? html`<div class="table-wrap"><table><thead><tr><th scope="col">Fecha</th><th scope="col">Animal</th><th scope="col">Atención</th></tr></thead><tbody>
+                ${d.controles.length ? html`<div class="table-wrap"><table><caption class="sr-only">Próximos controles sanitarios</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Animal</th><th scope="col">Atención</th></tr></thead><tbody>
                     ${d.controles.map((c) => html`<tr><td>${formatDate(c.proximo_control)}</td>
                         <td><a href="#/admin/animales/${c.animal?.id_animal}">${c.animal?.nombre ?? 'Sin nombre'}</a></td><td>${c.tipo?.nombre}</td></tr>`)}</tbody></table></div>`
                     : html`<p>No hay controles programados desde hoy.</p>`}

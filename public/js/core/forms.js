@@ -1,4 +1,5 @@
-// Reutilizado del sistema original: frontend/js/core/forms.js (sin cambios).
+// Reutilizado del sistema original: frontend/js/core/forms.js.
+// Semana 7: devuelve el foco al botón de envío cuando se pierde al bloquearlo.
 // ============================================================
 // Envío seguro de formularios.
 //
@@ -86,6 +87,10 @@ export function bindForm(form, {
             form.removeAttribute('aria-busy');
             restoreSubmitter();
             others.forEach((b) => { b.disabled = false; });
+            // Semana 7 (WCAG 2.4.3): el botón bloqueado pierde el foco; si nadie lo tomó
+            // (por ejemplo, al cancelar una confirmación), se devuelve al botón de envío.
+            const active = document.activeElement;
+            if ((!active || active === document.body) && submitter?.isConnected) submitter.focus();
         }
     }
 

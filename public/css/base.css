@@ -124,6 +124,8 @@ footer { text-align: center; padding: 25px 25px 5.5rem; color: var(--texto-suave
   header { padding: 18px; }
   nav { padding: 8px; }
   main { margin: 16px auto; padding: 0 12px 4rem; }
+  td, th { padding: 8px 6px; }
+  .card { padding: 12px; }
 }
 
 @media print {

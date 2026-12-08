@@ -49,6 +49,9 @@ main:focus { outline: none; }
   .view { padding: 18px; border-radius: 12px; }
   .nav-inner a { padding: 8px 10px; font-size: 0.8125rem; }
 }
+@media (max-width: 37.5em) {
+  .view { padding: 12px; }
+}
 @media print {
   .test-banner, .skip-link, .toast-region { display: none !important; }
   .view { border: 0; box-shadow: none; padding: 0; }

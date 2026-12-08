@@ -53,6 +53,7 @@ button.small, a.button.small { padding: 0.45em 0.8em; font-size: 0.8125rem; }
 .toast-success { background: var(--toast-exito); }
 .toast-error { background: var(--toast-error); }
 .toast-warning { background: var(--toast-aviso); }
+.toast-info { background: var(--toast-info); }
 .toast-close { background: transparent; color: var(--toast-texto); border: 1px solid currentColor; padding: 0.3em 0.7em; font-size: 0.8125rem; flex-shrink: 0; }
 .toast-close:hover { background: #ffffff26; }
 

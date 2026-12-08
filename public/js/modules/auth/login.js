@@ -34,7 +34,7 @@ export function viewLogin(main, { session, query, navigate }) {
                 <label for="f-password">Contraseña <span class="required" aria-hidden="true">*</span></label>
                 <div class="password-field input-group">
                     <input id="f-password" name="password" type="password" autocomplete="current-password" required>
-                    <button type="button" class="secondary small" id="togglePassword" aria-controls="f-password" aria-pressed="false">Mostrar</button>
+                    <button type="button" class="secondary small" id="togglePassword" aria-controls="f-password"><span data-toggle-text>Mostrar</span><span class="sr-only"> contraseña</span></button>
                 </div>
             </div>
             <div class="form-actions mt">
@@ -50,9 +50,9 @@ export function viewLogin(main, { session, query, navigate }) {
     toggle.addEventListener('click', () => {
         const visible = password.type === 'password';
         password.type = visible ? 'text' : 'password';
-        toggle.textContent = visible ? 'Ocultar' : 'Mostrar';
-        toggle.setAttribute('aria-pressed', String(visible));
-        password.focus();
+        // Semana 7: el nombre del botón describe la acción («Mostrar/Ocultar contraseña»), sin aria-pressed;
+        // el foco se mantiene en el botón para no perder la posición.
+        toggle.querySelector('[data-toggle-text]').textContent = visible ? 'Ocultar' : 'Mostrar';
     });
 
     bindForm(form, {

@@ -29,14 +29,14 @@ export async function viewAdoptions(main, ctx) {
         <form class="toolbar" id="adoptionFilters">
             ${selectField({ label: 'Estado de la adopción', name: 'estado', items: [...new Set(rows.map((r) => r.estado?.nombre))].filter(Boolean), placeholder: 'Todos' })}
         </form>
-        <p class="result-count" role="status" aria-live="polite" id="adoptionCount"></p>
+        <p class="result-count" role="status" id="adoptionCount"></p>
         <div class="table-wrap" id="adoptionTable"></div>`);
     const form = document.getElementById('adoptionFilters');
     const draw = () => {
         const estado = form.elements.estado.value;
         const list = estado ? rows.filter((r) => r.estado?.nombre === estado) : rows;
         document.getElementById('adoptionCount').textContent = `${list.length} adopciones`;
-        render(document.getElementById('adoptionTable'), list.length ? html`<table>
+        render(document.getElementById('adoptionTable'), list.length ? html`<table><caption class="sr-only">Adopciones registradas</caption>
             <thead><tr><th scope="col">Fecha</th><th scope="col">Animal</th><th scope="col">Estado del animal</th><th scope="col">Adoptante</th>
                 <th scope="col">Adopción</th><th scope="col">Finalización</th></tr></thead>
             <tbody>${list.map((r) => html`<tr><td>${formatDate(r.fecha_adopcion)}</td>
