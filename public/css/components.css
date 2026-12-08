@@ -1,7 +1,7 @@
 /* Componentes reutilizables: insignias, alertas, estados de carga, tablas, mensajes y diálogos.
    Semana 7: colores desde tokens.css, tamaños en rem; mensajes emergentes con botón «Cerrar». */
 
-.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--insignia-fondo); color: var(--insignia-texto); border: 1px solid var(--insignia-borde); white-space: nowrap; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; background: var(--insignia-fondo); color: var(--insignia-texto); border: 1px solid var(--insignia-borde); max-width: 100%; }
 .badge-rescatado { background: var(--insignia-rescatado-fondo); color: var(--insignia-rescatado-texto); }
 .badge-tratamiento { background: var(--insignia-tratamiento-fondo); color: var(--insignia-tratamiento-texto); }
 .badge-hogar { background: var(--insignia-hogar-fondo); color: var(--insignia-hogar-texto); }
@@ -24,9 +24,9 @@
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
 
 .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin: 6px 0 14px; }
-.toolbar label { font-size: 0.8125rem; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
-.toolbar input, .toolbar select { min-width: min(100%, 11rem); }
-.toolbar .field { min-width: min(100%, 14rem); }
+.toolbar label { font-size: 0.8125rem; font-weight: 600; display: flex; flex-direction: column; gap: 4px; flex: 0 1 14rem; min-width: 0; max-width: 100%; }
+.toolbar input, .toolbar select { width: 100%; min-width: 0; }
+.toolbar .field { flex: 0 1 16rem; min-width: 0; max-width: 100%; }
 .table-wrap td.num, .table-wrap th.num { text-align: right; white-space: nowrap; }
 .table-wrap tfoot td { font-weight: 700; background: var(--superficie-suave); }
 .table-wrap .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
