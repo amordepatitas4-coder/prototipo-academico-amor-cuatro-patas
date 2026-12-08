@@ -1,31 +1,34 @@
-/* Formularios de entrada: secciones, etiquetas, campos obligatorios, ayudas y mensajes de validación. */
+/* Formularios de entrada: secciones, etiquetas, campos obligatorios, ayudas y mensajes de validación.
+   Semana 7: colores desde tokens.css, tamaños en rem, bordes de campos con contraste ≥ 3:1. */
 
-.form fieldset { border:1px solid var(--borde); border-radius:12px; padding:18px; margin:0 0 18px; }
-.form legend { font-weight:700; color:#590104; padding:0 6px; }
-.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px 18px; }
-.form-grid .full { grid-column:1 / -1; }
-.field { display:flex; flex-direction:column; gap:5px; }
-.field label { font-weight:600; font-size:14px; }
-.field input, .field select, .field textarea { width:100%; padding:10px; border:1px solid #cdbac2; border-radius:8px; font:inherit; background:#fff; }
-.field textarea { min-height:84px; resize:vertical; }
-.field input[readonly] { background:#f7f2f4; color:#5d4a52; }
-.required { color:#b0001e; font-weight:700; }
-.help { font-size:12.5px; color:#6b5d63; margin:0; }
-.form-hint { font-size:13px; color:#6b5d63; margin:0 0 14px; }
-.form-actions { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; border-top:1px solid var(--borde); padding-top:16px; }
+.form fieldset { border: 1px solid var(--borde); border-radius: 12px; padding: 18px; margin: 0 0 18px; min-width: 0; }
+.form legend { font-weight: 700; color: var(--texto-titulo); padding: 0 6px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 14px 18px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field label { font-weight: 600; font-size: 0.875rem; }
+.field input, .field select, .field textarea { width: 100%; padding: 10px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); font: inherit; background: var(--superficie); color: var(--texto); }
+.field textarea { min-height: 5.25rem; resize: vertical; }
+.field input[readonly] { background: var(--superficie-solo-lectura); color: var(--texto); }
+.required { color: var(--texto-obligatorio); font-weight: 700; }
+.help { font-size: 0.8125rem; color: var(--texto-suave); margin: 0; }
+.form-hint { font-size: 0.8125rem; color: var(--texto-suave); margin: 0 0 14px; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--borde); padding-top: 16px; }
 
-.is-invalid { border-color:#c0392b !important; background:#fff7f6 !important; }
-.invalid-feedback { color:#a3190f; font-size:13px; font-weight:600; }
+/* Error: texto + borde de 2 px + fondo (no depende solo del color) */
+.is-invalid { border-color: var(--error-borde) !important; border-width: 2px !important; background: var(--error-campo-fondo) !important; }
+.invalid-feedback { color: var(--error-campo-texto); font-size: 0.8125rem; font-weight: 600; }
+.invalid-feedback::before { content: "Error: "; }
 
-.password-field { display:flex; gap:6px; }
-.password-field input { flex:1; }
-.password-field button { white-space:nowrap; }
+.password-field { display: flex; gap: 6px; flex-wrap: wrap; }
+.password-field input { flex: 1 1 12rem; min-width: 0; }
+.password-field button { white-space: nowrap; }
 
-.allocation-row { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; gap:10px; align-items:end; margin-bottom:10px; }
+.allocation-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 10px; align-items: end; margin-bottom: 10px; }
 
-@media (max-width:600px) {
-  .allocation-row { grid-template-columns:1fr; }
-  .form-actions { justify-content:stretch; }
-  .form-actions button, .form-actions a.button { flex:1; text-align:center; }
+@media (max-width: 37.5em) {
+  .allocation-row { grid-template-columns: minmax(0, 1fr); }
+  .form-actions { justify-content: stretch; }
+  .form-actions button, .form-actions a.button { flex: 1; text-align: center; }
 }
-.mt { margin-top:16px; }
+.mt { margin-top: 16px; }
