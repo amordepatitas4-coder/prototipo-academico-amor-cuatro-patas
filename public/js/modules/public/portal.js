@@ -92,14 +92,14 @@ export function viewCatalog(main) {
 export function viewCart(main) {
     const rows = cart.length
         ? html`<table><caption class="sr-only">Aportes seleccionados</caption><thead><tr><th scope="col">Concepto</th><th scope="col" class="num">Monto</th><th scope="col">Acción</th></tr></thead><tbody>
-            ${cart.map((x, i) => html`<tr><td>${x.name}</td><td class="num">${formatCLP(x.price)}</td>
+            ${cart.map((x, i) => html`<tr><td data-label="Concepto">${x.name}</td><td class="num" data-label="Monto">${formatCLP(x.price)}</td>
                 <td><button type="button" class="secondary small" data-remove="${i}">Quitar<span class="sr-only"> ${x.name}</span></button></td></tr>`)}</tbody></table>`
         : html`<p>No hay aportes en el carrito.</p>`;
     render(main, html`<section class="view" id="carrito">
         <div class="section-heading"><div><span class="eyebrow">APORTES SOLIDARIOS</span><h2 tabindex="-1" data-page-title>Tu carrito</h2></div>
             <a class="button secondary" href="#/aportes">← Seguir explorando</a></div>
         <div class="checkout-grid">
-            <div class="card"><h3>Aportes seleccionados</h3><div class="table-wrap">${rows}</div></div>
+            <div class="card"><h3>Aportes seleccionados</h3><div class="table-wrap cart-items">${rows}</div></div>
             <form class="card summary form" id="checkoutForm" novalidate>
                 <h3>Resumen del aporte</h3>
                 <div class="total-line">Total <strong id="sum">${formatCLP(cartTotal())}</strong></div>

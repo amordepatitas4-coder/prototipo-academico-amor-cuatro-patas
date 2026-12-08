@@ -19,7 +19,10 @@ body {
   line-height: 1.55;
   background: var(--fondo);
   color: var(--texto);
+  overflow-wrap: break-word;
 }
+/* Con texto grande, una palabra larga en un título se divide en lugar de ensanchar la página (WCAG 1.4.10) */
+h1, h2, h3 { overflow-wrap: anywhere; hyphens: auto; }
 
 /* Encabezado */
 header { background: var(--superficie); color: var(--texto); padding: 20px 24px; }
@@ -87,6 +90,16 @@ small { color: var(--texto-suave); }
 .card .price { color: var(--color-marca); font-size: 1.5625rem; font-weight: 750; margin: 5px 0; }
 .checkout-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; }
 .summary { background: var(--superficie-suave); }
+/* Tabla del carrito: cuando no cabe (texto grande o pantalla angosta), cada aporte se muestra apilado */
+.cart-items { container-type: inline-size; }
+@container (max-width: 28rem) {
+  /* Los encabezados se reemplazan por etiquetas en cada dato («Concepto:», «Monto:»); la leyenda de la tabla se mantiene */
+  .cart-items thead { display: none; }
+  .cart-items table, .cart-items tbody, .cart-items tr, .cart-items td { display: block; width: 100%; }
+  .cart-items tr { padding: 10px 0; border-bottom: 1px solid var(--borde); }
+  .cart-items td, .table-wrap.cart-items td.num { border: 0; padding: 4px 0; text-align: left; white-space: normal; }
+  .cart-items td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; }
+}
 .summary input, .summary button { width: 100%; margin: 8px 0; }
 .total-line { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--borde); padding: 16px 0; margin-bottom: 16px; }
 .total-line strong { color: var(--color-marca); font-size: 1.625rem; }
