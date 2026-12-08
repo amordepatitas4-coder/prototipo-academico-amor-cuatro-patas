@@ -4,6 +4,8 @@
 // no tiene esa restricción al actualizar el gasto (limitación documentada en docs/semana6).
 import { html, render, raw, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, selectField, textareaField, requiredHint, formActions } from '../../components/fields.js';
+import { restoreFilters, syncFilters, listHref } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, formatCLP, formatDate, todayISO } from '../../core/format.js';
@@ -34,22 +36,24 @@ export async function viewExpenses(main, ctx) {
             <label>Desde<input type="date" name="desde"></label>
             <label>Hasta<input type="date" name="hasta"></label>
         </form>
-        <p class="result-count" role="status" aria-live="polite" id="expenseCount"></p>
+        <p class="result-count" role="status" id="expenseCount"></p>
         <div class="table-wrap" id="expenseTable"></div>`);
     const form = document.getElementById('expenseFilters');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const { categoria, desde, hasta } = Object.fromEntries(new FormData(form).entries());
         const list = rows.filter((g) => (!categoria || String(g.id_categoria_gasto) === categoria)
             && (!desde || g.fecha >= desde) && (!hasta || g.fecha <= hasta));
         const total = list.reduce((s, g) => s + Number(g.monto), 0);
         document.getElementById('expenseCount').textContent = `${list.length} gastos · total ${formatCLP(total)}`;
-        render(document.getElementById('expenseTable'), list.length ? html`<table>
+        render(document.getElementById('expenseTable'), list.length ? html`<table><caption class="sr-only">Gastos registrados</caption>
             <thead><tr><th scope="col">Fecha</th><th scope="col">Categoría</th><th scope="col">Descripción</th><th scope="col" class="num">Monto</th>
                 <th scope="col" class="num">Asignado a animales</th><th scope="col">Acciones</th></tr></thead>
             <tbody>${list.map((g) => html`<tr><td>${formatDate(g.fecha)}</td><td>${g.categoria?.nombre}</td><td>${g.descripcion}</td>
                 <td class="num">${formatCLP(g.monto)}</td><td class="num">${formatCLP(assigned(g))}</td>
-                <td class="row-actions"><a class="button secondary small" href="#/admin/gastos/${g.id_gasto}">Ver</a>
-                <a class="button secondary small" href="#/admin/gastos/${g.id_gasto}/editar">Editar</a></td></tr>`)}</tbody>
+                <td class="row-actions"><a class="button secondary small" href="#/admin/gastos/${g.id_gasto}">Ver<span class="sr-only"> gasto ${g.descripcion}</span></a>
+                <a class="button secondary small" href="#/admin/gastos/${g.id_gasto}/editar">Editar<span class="sr-only"> gasto ${g.descripcion}</span></a></td></tr>`)}</tbody>
             <tfoot><tr><td colspan="3">Total</td><td class="num">${formatCLP(total)}</td><td class="num">${formatCLP(list.reduce((s, g) => s + assigned(g), 0))}</td><td></td></tr></tfoot></table>`
             : emptyState('No hay gastos para estos filtros.'));
     };
@@ -106,7 +110,7 @@ export async function viewExpenseForm(main, ctx) {
         wrap.className = 'allocation-row';
         render(wrap, html`${selectField({ label: `Animal ${i + 1}`, name: `alloc_animal_${i}`, items: animalItems })}
             ${field({ label: 'Monto asignado', name: `alloc_monto_${i}`, attrs: 'inputmode="numeric" autocomplete="off"' })}
-            <button type="button" class="secondary small" aria-label="Quitar animal ${i + 1}">Quitar</button>`);
+            <button type="button" class="secondary small" >Quitar<span class="sr-only"> animal ${i + 1}</span></button>`);
         wrap.querySelector('button').addEventListener('click', () => { wrap.remove(); updateSummary(); });
         document.getElementById('allocations').append(wrap);
         wrap.querySelector('select').focus();
@@ -114,6 +118,7 @@ export async function viewExpenseForm(main, ctx) {
     });
     form.addEventListener('input', updateSummary);
 
+    guardForm(form);
     bindForm(form, {
         collect: (fd) => ({ values: collectExpense(fd), rows: collectAllocations(fd) }),
         validate: ({ values, rows }) => ({ ...validateExpenseInput(values, minimo), ...(values.monto && rows.length ? allocationErrors(values.monto, rows) : {}) }),
@@ -149,8 +154,9 @@ export async function viewExpenseDetail(main, ctx) {
     const available = animals.filter((a) => !used.has(a.id_animal));
 
     render(main.querySelector('[data-content]'), html`
+        <a class="back-link" href="${listHref('/admin/gastos')}"><span aria-hidden="true">← </span>Volver al listado de gastos</a>
         ${pageHeader(g.descripcion, `Gasto N° ${g.id_gasto} · ${g.categoria?.nombre} · ${formatDate(g.fecha)}`,
-            html`<a class="button secondary" href="#/admin/gastos/${id}/editar">Editar</a>`)}
+            html`<a class="button secondary" href="#/admin/gastos/${id}/editar">Editar<span class="sr-only"> gasto</span></a>`)}
         <div class="grid metrics">
             <div class="card"><h3>Monto total</h3><strong>${formatCLP(s.total)}</strong></div>
             <div class="card"><h3>Asignado a animales</h3><strong>${formatCLP(s.asignado)}</strong></div>
@@ -158,7 +164,7 @@ export async function viewExpenseDetail(main, ctx) {
         </div>
         <p>${displayText(g.observaciones)}</p>
         <h3>Asignaciones</h3>
-        ${g.asignaciones.length ? html`<div class="table-wrap"><table><thead><tr><th scope="col">Animal</th><th scope="col" class="num">Monto asignado</th></tr></thead><tbody>
+        ${g.asignaciones.length ? html`<div class="table-wrap"><table><caption class="sr-only">Asignación del gasto a animales</caption><thead><tr><th scope="col">Animal</th><th scope="col" class="num">Monto asignado</th></tr></thead><tbody>
             ${g.asignaciones.map((a) => html`<tr><td><a href="#/admin/animales/${a.id_animal}">${animalName(a.animal)}</a></td><td class="num">${formatCLP(a.monto_asignado)}</td></tr>`)}</tbody></table></div>`
             : html`<p>El gasto no está asignado a animales (gasto general).</p>`}
         ${s.restante > 0 && available.length ? html`<form class="form" id="assignForm" novalidate>
@@ -171,6 +177,7 @@ export async function viewExpenseDetail(main, ctx) {
 
     const form = document.getElementById('assignForm');
     if (!form) return;
+    guardForm(form);
     bindForm(form, {
         collect: (fd) => collectAllocations(fd),
         validate: (rows) => allocationErrors(Number(g.monto), rows, s.asignado),

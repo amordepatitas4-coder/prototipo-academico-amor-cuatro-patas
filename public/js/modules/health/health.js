@@ -3,6 +3,8 @@
 import { html, render, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, selectField, textareaField, requiredHint, formActions } from '../../components/fields.js';
 import { controlBadge } from '../../components/badges.js';
+import { restoreFilters, syncFilters } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, formatDate, todayISO } from '../../core/format.js';
@@ -31,21 +33,23 @@ export async function viewAttentions(main, ctx) {
         <form class="toolbar" id="healthFilters">
             ${selectField({ label: 'Animal', name: 'animal', items: animals.map((a) => ({ value: a.id_animal, label: `${animalName(a)} (N° ${a.id_animal})` })), value: selected, placeholder: 'Todos los animales' })}
         </form>
-        <p class="result-count" role="status" aria-live="polite" id="healthCount"></p>
+        <p class="result-count" role="status" id="healthCount"></p>
         <div class="table-wrap" id="healthTable"></div>`);
     const form = document.getElementById('healthFilters');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const animal = form.elements.animal.value;
         const list = animal ? rows.filter((r) => String(r.id_animal) === animal) : rows;
         document.getElementById('healthCount').textContent = `${list.length} atenciones`;
-        render(document.getElementById('healthTable'), list.length ? html`<table>
+        render(document.getElementById('healthTable'), list.length ? html`<table><caption class="sr-only">Atenciones sanitarias registradas</caption>
             <thead><tr><th scope="col">Fecha</th><th scope="col">Animal</th><th scope="col">Tipo</th><th scope="col">Veterinario</th>
                 <th scope="col">Próximo control</th><th scope="col">Acciones</th></tr></thead>
             <tbody>${list.map((r) => html`<tr><td>${formatDate(r.fecha)}</td>
                 <td><a href="#/admin/animales/${r.id_animal}">${r.animal?.nombre ?? `N° ${r.id_animal}`}</a></td>
                 <td>${r.tipo?.nombre}</td><td>${displayText(r.veterinario)}</td>
                 <td>${formatDate(r.proximo_control)} ${controlBadge(controlStatus(r.proximo_control))}</td>
-                <td><a class="button secondary small" href="#/admin/atenciones/${r.id_atencion_sanitaria}/editar">Editar</a></td></tr>`)}</tbody></table>`
+                <td><a class="button secondary small" href="#/admin/atenciones/${r.id_atencion_sanitaria}/editar">Editar<span class="sr-only"> atención del ${formatDate(r.fecha)}, ${r.animal?.nombre ?? `N° ${r.id_animal}`}</span></a></td></tr>`)}</tbody></table>`
             : emptyState('No hay atenciones registradas para este filtro.'));
     };
     form.addEventListener('change', draw);
@@ -97,6 +101,7 @@ export async function viewAttentionForm(main, ctx) {
     form.elements.fecha.addEventListener('change', syncMin);
     syncMin();
 
+    guardForm(form);
     bindForm(form, {
         collect: collectAttention,
         validate: validateAttentionInput,

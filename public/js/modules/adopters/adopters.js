@@ -3,6 +3,8 @@
 // la restricción uq_adoptante_rut de la base, y la interfaz la anticipa para orientar al usuario.
 import { html, render, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, textareaField, requiredHint, formActions } from '../../components/fields.js';
+import { restoreFilters, syncFilters } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, normalizeRut } from '../../core/format.js';
@@ -25,19 +27,21 @@ export async function viewAdopters(main, ctx) {
     if (!ctx.isCurrent()) return;
     render(main.querySelector('[data-content]'), html`
         <form class="toolbar" role="search" id="adopterSearch"><label>Buscar por nombre o RUT<input type="search" name="q" autocomplete="off" placeholder="Ej.: 11111111-1"></label></form>
-        <p class="result-count" role="status" aria-live="polite" id="adopterCount"></p>
+        <p class="result-count" role="status" id="adopterCount"></p>
         <div class="table-wrap" id="adopterTable"></div>`);
     const form = document.getElementById('adopterSearch');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const term = fold(form.elements.q.value).trim();
         const digits = term.replace(/[^0-9k]/g, '');
         const list = adopters.filter((a) => !term || fold(a.nombre).includes(term) || (digits && fold(a.rut).replace(/[^0-9k]/g, '').includes(digits)));
         document.getElementById('adopterCount').textContent = `${list.length} de ${adopters.length} adoptantes`;
-        render(document.getElementById('adopterTable'), list.length ? html`<table>
+        render(document.getElementById('adopterTable'), list.length ? html`<table><caption class="sr-only">Adoptantes registrados</caption>
             <thead><tr><th scope="col">Nombre</th><th scope="col">RUT</th><th scope="col">Teléfono</th><th scope="col">Correo</th><th scope="col">Acciones</th></tr></thead>
             <tbody>${list.map((a) => html`<tr><td>${a.nombre}</td><td>${a.rut}</td><td>${displayText(a.telefono)}</td><td>${displayText(a.email)}</td>
-                <td class="row-actions"><a class="button secondary small" href="#/admin/adoptantes/${a.id_adoptante}/editar">Editar</a>
-                <a class="button secondary small" href="#/admin/adopciones/nueva?adoptante=${a.id_adoptante}">Registrar adopción</a></td></tr>`)}</tbody></table>`
+                <td class="row-actions"><a class="button secondary small" href="#/admin/adoptantes/${a.id_adoptante}/editar">Editar<span class="sr-only"> a ${a.nombre}</span></a>
+                <a class="button secondary small" href="#/admin/adopciones/nueva?adoptante=${a.id_adoptante}">Registrar adopción<span class="sr-only"> con ${a.nombre}</span></a></td></tr>`)}</tbody></table>`
             : emptyState(adopters.length ? 'No hay adoptantes que coincidan con la búsqueda.' : 'Aún no hay adoptantes registrados.'));
     };
     form.addEventListener('input', draw);
@@ -86,6 +90,7 @@ export async function viewAdopterForm(main, ctx) {
         if (normalized) form.elements.rut.value = normalized;
     });
 
+    guardForm(form);
     bindForm(form, {
         collect: collectAdopter,
         validate: (values) => validateAdopterInput(values, adopters, id),

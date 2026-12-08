@@ -2,7 +2,9 @@
 import { configured, supabase } from './config/supabase-client.js';
 import { createRouter } from './core/router.js';
 import { createSession } from './core/session.js';
-import { html, render, loadingState, toast } from './components/ui.js';
+import { html, render, loadingState, toast, confirmDialog } from './components/ui.js';
+import { hasUnsavedChanges, releaseForm } from './core/unsaved.js';
+import { initA11yPanel } from './components/a11y-panel.js';
 import * as portal from './modules/public/portal.js';
 import { viewLogin } from './modules/auth/login.js';
 import { viewDashboard } from './modules/dashboard/dashboard.js';
@@ -18,30 +20,30 @@ const nav = document.getElementById('nav');
 const headerActions = document.getElementById('headerActions');
 
 const ROUTES = [
-    { path: '/', view: portal.viewHome, area: 'public' },
-    { path: '/aportes', view: portal.viewCatalog, area: 'public' },
-    { path: '/carrito', view: portal.viewCart, area: 'public' },
-    { path: '/pago', view: portal.viewPayment, area: 'public' },
-    { path: '/comprobantes', view: portal.viewReceipts, area: 'public' },
-    { path: '/login', view: viewLogin, area: 'login' },
-    { path: '/admin', view: viewDashboard, area: 'admin' },
-    { path: '/admin/animales', view: viewAnimals, area: 'admin' },
-    { path: '/admin/animales/nuevo', view: viewAnimalForm, area: 'admin' },
-    { path: '/admin/animales/:id/editar', view: viewAnimalForm, area: 'admin' },
-    { path: '/admin/animales/:id', view: viewAnimalDetail, area: 'admin' },
-    { path: '/admin/atenciones', view: viewAttentions, area: 'admin' },
-    { path: '/admin/atenciones/nueva', view: viewAttentionForm, area: 'admin' },
-    { path: '/admin/atenciones/:id/editar', view: viewAttentionForm, area: 'admin' },
-    { path: '/admin/adoptantes', view: viewAdopters, area: 'admin' },
-    { path: '/admin/adoptantes/nuevo', view: viewAdopterForm, area: 'admin' },
-    { path: '/admin/adoptantes/:id/editar', view: viewAdopterForm, area: 'admin' },
-    { path: '/admin/adopciones', view: viewAdoptions, area: 'admin' },
-    { path: '/admin/adopciones/nueva', view: viewAdoptionForm, area: 'admin' },
-    { path: '/admin/gastos', view: viewExpenses, area: 'admin' },
-    { path: '/admin/gastos/nuevo', view: viewExpenseForm, area: 'admin' },
-    { path: '/admin/gastos/:id/editar', view: viewExpenseForm, area: 'admin' },
-    { path: '/admin/gastos/:id', view: viewExpenseDetail, area: 'admin' },
-    { path: '/admin/reportes', view: viewReports, area: 'admin' },
+    { title: 'Inicio', path: '/', view: portal.viewHome, area: 'public' },
+    { title: 'Aportes solidarios', path: '/aportes', view: portal.viewCatalog, area: 'public' },
+    { title: 'Tu carrito', path: '/carrito', view: portal.viewCart, area: 'public' },
+    { title: 'Resultado del pago de prueba', path: '/pago', view: portal.viewPayment, area: 'public' },
+    { title: 'Comprobantes de aportes', path: '/comprobantes', view: portal.viewReceipts, area: 'public' },
+    { title: 'Iniciar sesión', path: '/login', view: viewLogin, area: 'login' },
+    { title: 'Panel de gestión', path: '/admin', view: viewDashboard, area: 'admin' },
+    { title: 'Animales', path: '/admin/animales', view: viewAnimals, area: 'admin' },
+    { title: 'Registrar animal', path: '/admin/animales/nuevo', view: viewAnimalForm, area: 'admin' },
+    { title: 'Editar animal', path: '/admin/animales/:id/editar', view: viewAnimalForm, area: 'admin' },
+    { title: 'Ficha del animal', path: '/admin/animales/:id', view: viewAnimalDetail, area: 'admin' },
+    { title: 'Atenciones sanitarias', path: '/admin/atenciones', view: viewAttentions, area: 'admin' },
+    { title: 'Registrar atención sanitaria', path: '/admin/atenciones/nueva', view: viewAttentionForm, area: 'admin' },
+    { title: 'Editar atención sanitaria', path: '/admin/atenciones/:id/editar', view: viewAttentionForm, area: 'admin' },
+    { title: 'Adoptantes', path: '/admin/adoptantes', view: viewAdopters, area: 'admin' },
+    { title: 'Registrar adoptante', path: '/admin/adoptantes/nuevo', view: viewAdopterForm, area: 'admin' },
+    { title: 'Editar adoptante', path: '/admin/adoptantes/:id/editar', view: viewAdopterForm, area: 'admin' },
+    { title: 'Adopciones', path: '/admin/adopciones', view: viewAdoptions, area: 'admin' },
+    { title: 'Registrar adopción', path: '/admin/adopciones/nueva', view: viewAdoptionForm, area: 'admin' },
+    { title: 'Gastos', path: '/admin/gastos', view: viewExpenses, area: 'admin' },
+    { title: 'Registrar gasto', path: '/admin/gastos/nuevo', view: viewExpenseForm, area: 'admin' },
+    { title: 'Editar gasto', path: '/admin/gastos/:id/editar', view: viewExpenseForm, area: 'admin' },
+    { title: 'Detalle del gasto', path: '/admin/gastos/:id', view: viewExpenseDetail, area: 'admin' },
+    { title: 'Reportes internos', path: '/admin/reportes', view: viewReports, area: 'admin' },
 ];
 
 const PUBLIC_NAV = [['/', 'Inicio'], ['/aportes', 'Aportes solidarios'], ['/comprobantes', 'Comprobantes']];
@@ -52,7 +54,34 @@ const session = supabase ? createSession(supabase) : null;
 let current = null;   // última ruta resuelta
 let renderSeq = 0;    // descarta vistas cuya carga terminó después de navegar a otra
 
-const router = createRouter({ routes: ROUTES, onResolve: (r) => { current = r; show(r); } });
+const SITE = 'Amor de Cuatro Patas';
+let lastHash = window.location.hash;
+
+// Semana 7 (Nielsen: prevención de errores). Si se sale de un formulario con cambios sin guardar,
+// se pide confirmación; al cancelar se restituye la dirección y el formulario sigue intacto.
+async function resolveRoute(r) {
+    if (window.location.hash !== lastHash && hasUnsavedChanges()) {
+        const leave = await confirmDialog({
+            title: 'Hay cambios sin guardar',
+            message: html`<p>Si sales ahora, se perderán los datos ingresados en el formulario.</p>`,
+            confirmLabel: 'Salir sin guardar',
+        });
+        if (!leave) {
+            history.replaceState(history.state, '', lastHash);
+            return;
+        }
+        releaseForm();
+    }
+    lastHash = window.location.hash;
+    current = r;
+    show(r);
+}
+
+const router = createRouter({ routes: ROUTES, onResolve: resolveRoute });
+
+window.addEventListener('beforeunload', (event) => {
+    if (hasUnsavedChanges()) { event.preventDefault(); event.returnValue = ''; }
+});
 
 function isActive() { return session?.state.status === 'active'; }
 
@@ -78,14 +107,16 @@ function renderChrome(area, path) {
 
 async function show({ route, params, query, path }) {
     const seq = ++renderSeq;
+    // Semana 7 (WCAG 2.4.2): título de la pestaña según la vista.
+    document.title = `${route?.title ?? 'Página no encontrada'} | ${SITE}`;
     if (!route) {
         renderChrome('public', path);
-        render(main, html`<section class="view"><h2>Página no encontrada</h2><p>La dirección no corresponde a ninguna sección.</p><a class="button" href="#/">Ir al inicio</a></section>`);
+        render(main, html`<section class="view"><h2 tabindex="-1" data-page-title>Página no encontrada</h2><p>La dirección no corresponde a ninguna sección.</p><a class="button" href="#/">Ir al inicio</a></section>`);
         return;
     }
     if (route.area !== 'public' && !configured) {
         renderChrome('public', path);
-        render(main, html`<section class="view"><h2>Sistema no configurado</h2><p>Faltan las variables de Supabase del Worker (SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY). Revisa el README.</p></section>`);
+        render(main, html`<section class="view"><h2 tabindex="-1" data-page-title>Área administrativa no disponible</h2><p>Esta instalación del prototipo no tiene configurada la conexión con la base de datos, por lo que el área administrativa no puede abrirse. El portal público sigue disponible.</p><p class="muted">Detalle técnico para la persona responsable: faltan las variables SUPABASE_URL y SUPABASE_PUBLISHABLE_KEY del Worker (ver README).</p><a class="button" href="#/">Ir al portal público</a></section>`);
         return;
     }
     const status = session?.state.status;
@@ -132,6 +163,7 @@ session?.subscribe((state) => {
 
 window.addEventListener('portal:cart', () => { if (current?.route?.area !== 'admin') renderChrome('public', current?.path ?? '/'); });
 
+initA11yPanel();
 session?.start();
 portal.init(router);
 router.start();

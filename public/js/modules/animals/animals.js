@@ -3,6 +3,8 @@
 import { html, render, raw, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, selectField, textareaField, requiredHint, formActions } from '../../components/fields.js';
 import { stateBadge, controlBadge } from '../../components/badges.js';
+import { restoreFilters, syncFilters, listHref } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, formatDate, formatDateTime, todayISO } from '../../core/format.js';
@@ -40,22 +42,24 @@ export async function viewAnimals(main, ctx) {
             <label>Estado<select name="estado">${raw('<option value="">Todos</option>')}${catalogs.estado.map((e) => html`<option value="${e.id}">${e.nombre}</option>`)}</select></label>
             <label>Especie<select name="especie">${raw('<option value="">Todas</option>')}${catalogs.especie.map((e) => html`<option value="${e.id}">${e.nombre}</option>`)}</select></label>
         </form>
-        <p class="result-count" role="status" aria-live="polite" id="animalCount"></p>
+        <p class="result-count" role="status" id="animalCount"></p>
         <div class="table-wrap" id="animalTable"></div>`);
 
     const form = document.getElementById('animalFilters');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const f = Object.fromEntries(new FormData(form).entries());
         const list = applyFilters(animals, f);
         document.getElementById('animalCount').textContent = `${list.length} de ${animals.length} animales`;
-        render(document.getElementById('animalTable'), list.length ? html`<table>
+        render(document.getElementById('animalTable'), list.length ? html`<table><caption class="sr-only">Animales registrados</caption>
             <thead><tr><th scope="col">N°</th><th scope="col">Nombre</th><th scope="col">Especie</th><th scope="col">Sexo</th>
                 <th scope="col">Estado</th><th scope="col">Rescate</th><th scope="col">Microchip</th><th scope="col">Acciones</th></tr></thead>
             <tbody>${list.map((a) => html`<tr>
                 <td>${a.id_animal}</td><td>${animalName(a)}</td><td>${a.especie?.nombre}</td><td>${a.sexo}</td>
                 <td>${stateBadge(a.estado?.nombre_estado)}</td><td>${formatDate(a.fecha_rescate)}</td><td>${displayText(a.microchip)}</td>
-                <td class="row-actions"><a class="button secondary small" href="#/admin/animales/${a.id_animal}">Ver</a>
-                    <a class="button secondary small" href="#/admin/animales/${a.id_animal}/editar">Editar</a></td></tr>`)}</tbody></table>`
+                <td class="row-actions"><a class="button secondary small" href="#/admin/animales/${a.id_animal}">Ver<span class="sr-only"> ficha de ${animalName(a)}</span></a>
+                    <a class="button secondary small" href="#/admin/animales/${a.id_animal}/editar">Editar<span class="sr-only"> a ${animalName(a)}</span></a></td></tr>`)}</tbody></table>`
             : emptyState(animals.length ? 'No hay animales que coincidan con la búsqueda.' : 'Aún no hay animales registrados.'));
     };
     form.addEventListener('input', draw);
@@ -112,12 +116,14 @@ export async function viewAnimalForm(main, ctx) {
             ${formActions(id ? 'Guardar cambios' : 'Registrar animal', cancel)}
         </form>`);
 
-    bindForm(document.getElementById('animalForm'), {
+    const animalForm = document.getElementById('animalForm');
+    guardForm(animalForm);
+    bindForm(animalForm, {
         collect: (fd) => ({ values: collectAnimal(fd), foto: fd.get('foto') }),
         validate: ({ values, foto }) => validateAnimalInput(values, foto),
         submit: async ({ values }) => (id ? (await api.updateAnimal(id, values), id) : api.registerAnimal(values)),
         onSuccess: async (idAnimal, { foto }) => {
-            toast(id ? 'Cambios guardados.' : `Animal registrado con la ficha N° ${idAnimal} y el estado inicial «Rescatado».`);
+            toast(id ? 'Cambios guardados.' : `Animal registrado con la ficha N° ${idAnimal} y el estado inicial «Rescatado».`, 'success', { persist: !id });
             if (foto instanceof File && foto.size > 0) {
                 try {
                     const webp = await optimizeToWebp(foto, { maxSide: api.PHOTO_MAX_SIDE, maxBytes: api.PHOTO_MAX_BYTES });
@@ -148,8 +154,9 @@ export async function viewAnimalDetail(main, ctx) {
     if (!ctx.isCurrent()) return;
 
     render(main.querySelector('[data-content]'), html`
+        <a class="back-link" href="${listHref('/admin/animales')}"><span aria-hidden="true">← </span>Volver al listado de animales</a>
         ${pageHeader(animalName(animal), html`Ficha N° ${animal.id_animal} · ${stateBadge(animal.estado?.nombre_estado)}`,
-            html`<a class="button secondary" href="#/admin/animales/${id}/editar">Editar</a>
+            html`<a class="button secondary" href="#/admin/animales/${id}/editar">Editar<span class="sr-only"> ficha</span></a>
                  <a class="button" href="#/admin/atenciones/nueva?animal=${id}">Registrar atención</a>`)}
         <div class="two-cols">
             <dl class="kv">
@@ -164,13 +171,13 @@ export async function viewAnimalDetail(main, ctx) {
             <div>${photoUrl ? html`<img class="photo" src="${photoUrl}" alt="Fotografía de ${animalName(animal)}">` : html`<div class="photo" role="img" aria-label="Sin fotografía">🐾</div>`}</div>
         </div>
         <h3>Historial de estados</h3>
-        <div class="table-wrap"><table><thead><tr><th scope="col">Estado</th><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Motivo</th></tr></thead><tbody>
+        <div class="table-wrap"><table><caption class="sr-only">Historial de estados</caption><thead><tr><th scope="col">Estado</th><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col">Motivo</th></tr></thead><tbody>
             ${history.map((h) => html`<tr><td>${stateBadge(h.estado?.nombre_estado)}</td><td>${formatDateTime(h.fecha_inicio)}</td>
                 <td>${h.fecha_fin ? formatDateTime(h.fecha_fin) : 'Vigente'}</td><td>${displayText(h.motivo_cambio)}</td></tr>`)}</tbody></table></div>
         <h3>Historial sanitario</h3>
-        ${attentions.length ? html`<div class="table-wrap"><table><thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Veterinario</th><th scope="col">Tratamiento</th><th scope="col">Próximo control</th><th scope="col">Acciones</th></tr></thead><tbody>
+        ${attentions.length ? html`<div class="table-wrap"><table><caption class="sr-only">Atenciones sanitarias del animal</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Tipo</th><th scope="col">Veterinario</th><th scope="col">Tratamiento</th><th scope="col">Próximo control</th><th scope="col">Acciones</th></tr></thead><tbody>
             ${attentions.map((a) => html`<tr><td>${formatDate(a.fecha)}</td><td>${a.tipo?.nombre}</td><td>${displayText(a.veterinario)}</td><td>${displayText(a.tratamiento)}</td>
                 <td>${formatDate(a.proximo_control)} ${controlBadge(controlStatus(a.proximo_control))}</td>
-                <td><a class="button secondary small" href="#/admin/atenciones/${a.id_atencion_sanitaria}/editar">Editar</a></td></tr>`)}</tbody></table></div>`
+                <td><a class="button secondary small" href="#/admin/atenciones/${a.id_atencion_sanitaria}/editar">Editar<span class="sr-only"> atención del ${formatDate(a.fecha)}</span></a></td></tr>`)}</tbody></table></div>`
             : html`<p>Sin atenciones registradas.</p>`}`);
 }

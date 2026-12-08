@@ -4,6 +4,8 @@
 import { html, render, loadingState, errorState, emptyState, pageHeader, toast, confirmDialog } from '../../components/ui.js';
 import { adoptionBadge, stateBadge } from '../../components/badges.js';
 import { field, selectField, textareaField, requiredHint, formActions } from '../../components/fields.js';
+import { restoreFilters, syncFilters } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { ESTADOS } from '../../core/domain.js';
@@ -29,14 +31,16 @@ export async function viewAdoptions(main, ctx) {
         <form class="toolbar" id="adoptionFilters">
             ${selectField({ label: 'Estado de la adopción', name: 'estado', items: [...new Set(rows.map((r) => r.estado?.nombre))].filter(Boolean), placeholder: 'Todos' })}
         </form>
-        <p class="result-count" role="status" aria-live="polite" id="adoptionCount"></p>
+        <p class="result-count" role="status" id="adoptionCount"></p>
         <div class="table-wrap" id="adoptionTable"></div>`);
     const form = document.getElementById('adoptionFilters');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const estado = form.elements.estado.value;
         const list = estado ? rows.filter((r) => r.estado?.nombre === estado) : rows;
         document.getElementById('adoptionCount').textContent = `${list.length} adopciones`;
-        render(document.getElementById('adoptionTable'), list.length ? html`<table>
+        render(document.getElementById('adoptionTable'), list.length ? html`<table><caption class="sr-only">Adopciones registradas</caption>
             <thead><tr><th scope="col">Fecha</th><th scope="col">Animal</th><th scope="col">Estado del animal</th><th scope="col">Adoptante</th>
                 <th scope="col">Adopción</th><th scope="col">Finalización</th></tr></thead>
             <tbody>${list.map((r) => html`<tr><td>${formatDate(r.fecha_adopcion)}</td>
@@ -102,6 +106,7 @@ export async function viewAdoptionForm(main, ctx) {
     form.elements.animal.addEventListener('change', showNotice);
     showNotice();
 
+    guardForm(form);
     bindForm(form, {
         collect: (fd) => ({
             idAnimal: Number(fd.get('animal')) || null,

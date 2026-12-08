@@ -39,17 +39,20 @@ Diseñar e implementar un prototipo web funcional que permita aplicar los conoci
 - Generar indicadores y reportes a partir de la información almacenada.
 - Aplicar criterios de calidad basados en la norma ISO/IEC 25010:2023.
 - Utilizar herramientas de control de versiones para facilitar el desarrollo colaborativo.
+- Aplicar reglas de diseño de interfaz, factores humanos, ergonomía, inclusión y accesibilidad.
 
 ## 3. Acceso a los prototipos
 
 | Versión | Acceso |
 |---|---|
 | Semana 5 – Diseño de salidas | [Acceder al prototipo](https://webpay-test.amordepatitas4.workers.dev/) |
-| Semana 6 – Diseño de entradas y controles | [Acceder al prototipo](https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev/#/) |
+| Semanas 6 y 7 – Diseño de entradas, controles, interfaz y accesibilidad | [Acceder al prototipo](https://prototipo-academico-amor-cuatro-patas.amordepatitas4.workers.dev/#/) |
+
+El enlace de las semanas 6 y 7 muestra la versión más reciente del prototipo (semana 7). La versión de la semana 6 se conserva en el repositorio con la etiqueta `v0.6.0`.
 
 El área pública se encuentra disponible sin necesidad de autenticación.
 
-Para acceder a las funcionalidades administrativas de la semana 6, se requiere una cuenta de prueba autorizada, cuyas credenciales serán proporcionadas al docente de manera independiente.
+Para acceder a las funcionalidades administrativas, se requiere una cuenta de prueba autorizada, cuyas credenciales serán proporcionadas al docente de manera independiente.
 
 ## 4. Evolución del proyecto
 
@@ -63,6 +66,7 @@ El prototipo se desarrolló progresivamente, considerando los contenidos y objet
 | 4 | Diseño físico | Optimización del modelo relacional, diccionario de datos y scripts SQL. |
 | 5 | Diseño de salidas | Desarrollo del portal público, reportes e integración con Webpay Plus. |
 | 6 | Diseño de entradas | Implementación de formularios, autenticación, controles internos, controles GUI y criterios de calidad. |
+| 7 | Diseño de interfaz y accesibilidad | Aplicación de las reglas de Nielsen, factores humanos, ergonomía, inclusión y accesibilidad; panel de accesibilidad. |
 
 ## 5. Funcionalidades del prototipo
 
@@ -86,6 +90,16 @@ El prototipo se desarrolló progresivamente, considerando los contenidos y objet
 | Adopciones | Registro de adopciones y aplicación de reglas de negocio. |
 | Gastos | Registro, edición y asignación de gastos a animales. |
 | Reportes | Consulta de informes de resumen, detalle y excepciones. |
+
+### Accesibilidad y usabilidad (semana 7)
+
+Disponibles en el área pública y en la administrativa:
+
+- **Panel de accesibilidad:** botón azul en la esquina inferior izquierda que permite ajustar el tamaño del texto (100 % a 200 %), activar alto contraste, mayor espaciado del texto, resaltado de enlaces y foco reforzado, y restablecer los valores. Las preferencias se recuerdan en el navegador.
+- **Navegación con teclado:** indicador de foco visible y uniforme, foco que no se pierde al cerrar confirmaciones ni al quitar aportes del carrito.
+- **Mensajes y textos:** mensajes que se pueden cerrar, títulos de pestaña por sección y lenguaje sin términos técnicos.
+- **Prevención de errores:** aviso de cambios sin guardar en los formularios, botón «Ver reporte» y filtros que se conservan al volver de una ficha.
+- **Diseño adaptable:** contenido legible desde 320 px de ancho y con texto ampliado al 200 %.
 
 ## 6. Arquitectura y tecnologías
 
@@ -147,7 +161,7 @@ La utilización de esta norma corresponde a la aplicación de criterios de calid
 | `docs/` | Documentación de arquitectura y desarrollo académico. |
 | `tests/` | Pruebas automatizadas del prototipo. |
 
-El repositorio mantiene un historial de modificaciones que permite identificar los avances realizados durante las semanas 5 y 6.
+El repositorio mantiene un historial de modificaciones que permite identificar los avances realizados durante las semanas 5, 6 y 7.
 
 ## 10. Documentación académica
 
@@ -162,6 +176,20 @@ Esta incluye:
 - Componentes reutilizados.
 - Cambios respecto de la versión anterior.
 - Alcance y limitaciones del prototipo.
+
+La documentación de la semana 7 se encuentra disponible en [docs/semana7/](docs/semana7/):
+
+| Documento | Contenido |
+|---|---|
+| [matriz-nielsen.md](docs/semana7/matriz-nielsen.md) | Diez reglas de Nielsen, antes y después. |
+| [usuarios-factores-humanos.md](docs/semana7/usuarios-factores-humanos.md) | Tipos de usuarios y factores humanos. |
+| [ergonomia.md](docs/semana7/ergonomia.md) | Ergonomía aplicada. |
+| [inclusion-accesibilidad.md](docs/semana7/inclusion-accesibilidad.md) | Fundamento de inclusión y accesibilidad (Ley N.º 20.422, accesibilidad y diseño universal). |
+| [panel-accesibilidad.md](docs/semana7/panel-accesibilidad.md) | Uso, arquitectura y accesibilidad del panel. |
+| [hallazgos.md](docs/semana7/hallazgos.md) | Problemas corregidos y pendientes. |
+| [casos-de-prueba.md](docs/semana7/casos-de-prueba.md) | Casos de prueba y resultados. |
+
+La aplicación de estos criterios no implica el cumplimiento completo de WCAG 2.2 ni de la Ley N.º 20.422.
 
 
 ## 11. Alcance académico

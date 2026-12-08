@@ -1,0 +1,84 @@
+/* Variables de diseño (semana 7).
+   Única fuente de colores, bordes, radios y foco del prototipo. Los demás archivos CSS solo usan
+   estas variables; el panel de accesibilidad las redefine en a11y.css (alto contraste, foco reforzado).
+   Contrastes calculados con la fórmula de WCAG 2.2 (texto ≥ 4,5:1; controles e indicadores ≥ 3:1). */
+
+:root {
+  /* Identidad institucional */
+  --color-marca: #780205;            /* burdeo: 11,6:1 con blanco */
+  --color-marca-oscuro: #590104;
+  --color-acento: #FD054C;           /* rosado institucional: indicador de foco (≥ 3:1 sobre fondos claros) */
+  --hero-fondo: linear-gradient(115deg, #590104, #780205 65%, #a50b3d);
+  --hero-texto: #ffffff;
+  --hero-texto-suave: #ffe5ed;
+  --hero-detalle: #ffd4e1;
+
+  /* Fondos y superficies */
+  --fondo: #f7f5f6;
+  --superficie: #ffffff;
+  --superficie-suave: #fff9fb;
+  --superficie-marca: #fff0f4;
+  --superficie-cabecera: #f9eaf0;
+  --superficie-alterna: #fcfafb;
+  --superficie-icono: #fce9ef;
+  --superficie-pista: #f3e8ed;
+  --superficie-solo-lectura: #f3edf0;
+
+  /* Textos */
+  --texto: #35262c;                  /* 13,2:1 sobre el fondo */
+  --texto-titulo: #590104;
+  --texto-suave: #5f5459;            /* 6,7:1 sobre el fondo; reemplaza los grises verdosos de la semana 5 */
+  --texto-sobre-marca: #ffffff;
+  --texto-obligatorio: #b0001e;
+
+  /* Bordes */
+  --borde: #e9e1e5;                  /* decorativo: separa tarjetas y secciones */
+  --borde-control: #8c7a82;          /* campos y botones secundarios: 4,0:1 sobre blanco (WCAG 1.4.11) */
+
+  /* Indicador de foco */
+  --foco: var(--color-acento);
+  --foco-sobre-oscuro: #ffffff;      /* sobre fondos burdeo: 11,6:1 */
+  --foco-ancho: 3px;
+  --foco-separacion: 2px;
+  --foco-halo: none;
+
+  /* Estados (texto / fondo / borde) */
+  --exito-texto: #1f5e2e;   --exito-fondo: #e5f5ea;   --exito-borde: #2e8b57;
+  --aviso-texto: #6b4a00;   --aviso-fondo: #fff4db;   --aviso-borde: #b07d00;
+  --error-texto: #7d1610;   --error-fondo: #fde2e1;   --error-borde: #c0392b;
+  --info-texto: #1d3f7a;    --info-fondo: #eef3fb;    --info-borde: #3c6fc4;
+  --error-campo-fondo: #fff7f6;
+  --error-campo-texto: #a3190f;
+
+  /* Insignias de estado del animal */
+  --insignia-texto: #590104;          --insignia-fondo: #f3e8ed;
+  --insignia-rescatado-texto: #7a4b00; --insignia-rescatado-fondo: #fdecc8;
+  --insignia-tratamiento-texto: #8a1c14; --insignia-tratamiento-fondo: #fde2e1;
+  --insignia-hogar-texto: #1d3f7a;   --insignia-hogar-fondo: #e3ecfb;
+  --insignia-disponible-texto: #1f5e2e; --insignia-disponible-fondo: #dff3e4;
+  --insignia-adoptado-texto: #ffffff; --insignia-adoptado-fondo: #780205;
+  --insignia-borde: transparent;
+
+  /* Mensajes emergentes */
+  --toast-exito: #1f6b3a;
+  --toast-error: #9b1b14;
+  --toast-aviso: #7a5600;
+  --toast-info: #1d3f7a;
+  --toast-texto: #ffffff;
+  --toast-borde: transparent;
+
+  /* Panel de accesibilidad */
+  --a11y-boton: #1d4ed8;             /* azul: 6,7:1 con blanco */
+  --a11y-boton-hover: #1e40af;
+
+  /* Enlaces resaltados (preferencia del panel) */
+  --enlace-resaltado-fondo: #fff59d;
+  --enlace-resaltado-texto: #1a1a1a;
+
+  /* Forma */
+  --radio-sm: 8px;
+  --radio: 10px;
+  --radio-lg: 16px;
+  --sombra: 0 4px 18px #45202b0d;
+  --sombra-flotante: 0 6px 24px #0000002a;
+}

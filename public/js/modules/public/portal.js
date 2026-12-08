@@ -3,7 +3,7 @@
 // iniciado con POST /api/create y resultado verificado por el Worker en /api/receipt.
 // Cambios de la semana 6: módulo ES sin manejadores en línea (compatible con la CSP), mensajes de
 // validación junto al campo en lugar de alert() y sin indicadores internos de gestión en el portal.
-import { html, render } from '../../components/ui.js';
+import { html, render, announce } from '../../components/ui.js';
 import { formatCLP, isValidEmail } from '../../core/format.js';
 
 const MAX_TEST = 100000; // máximo por transacción definido en la integración de la semana 5
@@ -28,9 +28,10 @@ function save() {
 export const cartTotal = () => cart.reduce((s, x) => s + x.price, 0);
 
 export function cartButton() {
-    return html`<a class="button cart-button" href="#/carrito" aria-label="Ver carrito de aportes, ${cart.length} aportes">
+    // Semana 7 (WCAG 2.5.3): el nombre accesible comienza con el texto visible («Carrito N»).
+    return html`<a class="button cart-button" href="#/carrito">
         <svg aria-hidden="true" fill="none" height="23" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="23"><path d="M2 3h3l3 13h11l3-9H6"></path><circle cx="9" cy="21" r="1"></circle><circle cx="18" cy="21" r="1"></circle></svg>
-        Carrito <span id="count">${cart.length}</span></a>`;
+        Carrito <span id="count">${cart.length}</span><span class="sr-only"> ${cart.length === 1 ? 'aporte' : 'aportes'}</span></a>`;
 }
 
 /** Al volver de Webpay, el Worker redirige a /?receipt=…&sig=…: se muestra el resultado del pago. */
@@ -78,7 +79,7 @@ export function viewCatalog(main) {
                 <p>${item.text}</p>
                 <button type="button" data-add="${i}">Agregar al carrito +</button>
             </div>`)}</div>
-        <p class="result-count" role="status" aria-live="polite" id="addStatus"></p>
+        <p class="result-count" role="status" id="addStatus"></p>
     </section>`);
     main.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
         const item = CATALOG[Number(b.dataset.add)];
@@ -90,31 +91,37 @@ export function viewCatalog(main) {
 
 export function viewCart(main) {
     const rows = cart.length
-        ? html`<table><thead><tr><th scope="col">Concepto</th><th scope="col" class="num">Monto</th><th scope="col">Acción</th></tr></thead><tbody>
-            ${cart.map((x, i) => html`<tr><td>${x.name}</td><td class="num">${formatCLP(x.price)}</td>
-                <td><button type="button" class="secondary small" data-remove="${i}" aria-label="Quitar ${x.name}">Quitar</button></td></tr>`)}</tbody></table>`
+        ? html`<table><caption class="sr-only">Aportes seleccionados</caption><thead><tr><th scope="col">Concepto</th><th scope="col" class="num">Monto</th><th scope="col">Acción</th></tr></thead><tbody>
+            ${cart.map((x, i) => html`<tr><td data-label="Concepto">${x.name}</td><td class="num" data-label="Monto">${formatCLP(x.price)}</td>
+                <td><button type="button" class="secondary small" data-remove="${i}">Quitar<span class="sr-only"> ${x.name}</span></button></td></tr>`)}</tbody></table>`
         : html`<p>No hay aportes en el carrito.</p>`;
     render(main, html`<section class="view" id="carrito">
         <div class="section-heading"><div><span class="eyebrow">APORTES SOLIDARIOS</span><h2 tabindex="-1" data-page-title>Tu carrito</h2></div>
             <a class="button secondary" href="#/aportes">← Seguir explorando</a></div>
         <div class="checkout-grid">
-            <div class="card"><h3>Aportes seleccionados</h3><div class="table-wrap">${rows}</div></div>
+            <div class="card"><h3>Aportes seleccionados</h3><div class="table-wrap cart-items">${rows}</div></div>
             <form class="card summary form" id="checkoutForm" novalidate>
                 <h3>Resumen del aporte</h3>
                 <div class="total-line">Total <strong id="sum">${formatCLP(cartTotal())}</strong></div>
                 <div class="field">
                     <label for="email">Correo ficticio (demo, no se envía correo) <span class="required" aria-hidden="true">*</span></label>
-                    <input id="email" name="email" type="email" placeholder="correo@ejemplo.cl" required autocomplete="off">
+                    <input id="email" name="email" type="email" placeholder="correo@ejemplo.cl" required autocomplete="email">
                 </div>
                 <button type="submit">Continuar a Webpay →</button>
-                <p class="notice">Webpay Plus en ambiente de integración. Usa únicamente tarjetas ficticias. No se realizan cargos.</p>
+                <p class="notice">Pago con Webpay – Ambiente de prueba. Usa únicamente las tarjetas de prueba indicadas para el prototipo. No se realizan cargos.</p>
             </form>
         </div>
     </section>`);
     main.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => {
-        cart.splice(Number(b.dataset.remove), 1);
+        const index = Number(b.dataset.remove);
+        const [removed] = cart.splice(index, 1);
         save();
         viewCart(main);
+        // Semana 7 (WCAG 2.4.3): el foco pasa al siguiente «Quitar» (o al anterior); si el carrito
+        // quedó vacío, al título. Se anuncia el resultado para quien usa lector de pantalla.
+        const buttons = main.querySelectorAll('[data-remove]');
+        (buttons[Math.min(index, buttons.length - 1)] ?? main.querySelector('[data-page-title]'))?.focus();
+        announce(`${removed.name} quitado del carrito. ${cart.length ? `Quedan ${cart.length} ${cart.length === 1 ? 'aporte' : 'aportes'}. Total ${formatCLP(cartTotal())}.` : 'El carrito está vacío.'}`);
     }));
     document.getElementById('checkoutForm').addEventListener('submit', checkout);
 }
@@ -160,7 +167,7 @@ function checkout(event) {
 export async function viewPayment(main) {
     render(main, html`<section class="view" id="pago">
         <h2 tabindex="-1" data-page-title>Resultado del pago de prueba</h2>
-        <p id="payMessage" role="status" aria-live="polite">${pending ? 'Verificando resultado…' : 'No hay un pago reciente para mostrar.'}</p>
+        <p id="payMessage" role="status">${pending ? 'Verificando resultado…' : 'No hay un pago reciente para mostrar.'}</p>
         <div class="actions"><a class="button" href="#/comprobantes">Ver comprobantes</a>
             <button type="button" id="printReceipt">Imprimir comprobante</button>
             <a class="button secondary" href="#/carrito">Volver al carrito</a></div>
@@ -181,7 +188,7 @@ export async function viewPayment(main) {
                 cart = [];
                 save();
             }
-            message.textContent = `Pago de prueba aprobado. Orden ${r.id} · ${formatCLP(r.total)} · Autorización ${r.authorization} · Código 0. Sin cargo real.`;
+            message.textContent = `Pago de prueba aprobado. Orden ${r.id} · ${formatCLP(r.total)} · Autorización ${r.authorization}. Sin cargo real.`;
         } else {
             message.textContent = 'Pago no aprobado o cancelado. Tu carrito se conserva.';
         }
@@ -192,10 +199,11 @@ export async function viewPayment(main) {
 
 export function viewReceipts(main) {
     render(main, html`<section class="view" id="comprobantes">
-        <h2 tabindex="-1" data-page-title>Comprobantes y salidas con regreso</h2>
+        <h2 tabindex="-1" data-page-title>Comprobantes de aportes</h2>
+        <p>Pagos de prueba aprobados en esta sesión del navegador. No corresponden a dinero real.</p>
         <div class="table-wrap">${receipts.length
-            ? html`<table><thead><tr><th scope="col">Referencia</th><th scope="col" class="num">Total</th><th scope="col">Estado</th></tr></thead><tbody>
-                ${receipts.map((x) => html`<tr><td>${x.id}</td><td class="num">${formatCLP(x.total)}</td><td>${x.estado}</td></tr>`)}</tbody></table>`
+            ? html`<table><caption class="sr-only">Comprobantes de pagos de prueba</caption><thead><tr><th scope="col">Referencia</th><th scope="col" class="num">Total</th><th scope="col">Estado</th></tr></thead><tbody>
+                ${receipts.map((x) => html`<tr><td>${x.id}</td><td class="num">${formatCLP(x.total)}</td><td>${x.estado === 'APROBADO TEST' ? 'Aprobado (prueba)' : x.estado}</td></tr>`)}</tbody></table>`
             : 'Aún no hay comprobantes de prueba.'}</div>
         <p><small>El resultado de Webpay se confirma en el servidor antes de emitir el comprobante. En un sistema en producción, esa confirmación permitiría registrar el aporte en la base de datos.</small></p>
     </section>`);
