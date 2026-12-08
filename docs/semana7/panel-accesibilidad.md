@@ -51,12 +51,3 @@ Las preferencias se aplican como atributos de `<html>`: cambiar una opción **no
 | Con todas las preferencias activas | Probado con texto al 200 %, alto contraste, espaciado, enlaces y foco reforzado a la vez |
 | Ventana modal | Mientras la confirmación de adopción está abierta (`showModal()`), el resto de la página queda inerte y el panel no se puede usar; las preferencias ya aplicadas siguen activas dentro del diálogo |
 | Tamaño del objetivo | Botón de 52×52 px (fijo en px para no crecer con el texto y tapar contenido); opciones de 44 px de alto |
-
-## Diferencias respecto de la propuesta de la auditoría
-
-| Propuesta | Implementado | Motivo |
-|---|---|---|
-| Niveles 100/112/125/150 % | 100/125/150/175/200 % | Lo exige el enunciado de la semana 7 (hasta 200 %) |
-| Interruptores con `aria-pressed` | Casillas de verificación nativas | Controles nativos sin ARIA adicional; el estado se anuncia de forma estándar |
-| Espaciado 1,8 / 0,05 em / 0,1 em | 1,6 / 0,12 em / 0,16 em / párrafos 2 em | Valores de prueba de WCAG 1.4.12 |
-| JSON con versión `"v":1` | Sin campo de versión | La normalización descarta claves desconocidas; una versión futura puede agregar el campo sin romper la lectura |

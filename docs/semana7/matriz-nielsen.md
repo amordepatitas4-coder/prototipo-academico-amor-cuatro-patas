@@ -1,6 +1,6 @@
 # Matriz de las diez reglas de Nielsen – antes y después
 
-Terminología del material del curso. «Antes» corresponde a la versión `v0.6.0` auditada; «Después» a la rama `develop` de la semana 7.
+Terminología del material del curso. «Antes» corresponde a la versión `v0.6.0` (semana 6); «Después» a la rama `develop` de la semana 7.
 
 | Regla | Antes | Cambios de la semana 7 | Después | Archivos |
 |---|---|---|---|---|

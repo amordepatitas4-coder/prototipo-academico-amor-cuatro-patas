@@ -28,16 +28,13 @@ Documentación de la semana 7 en [docs/semana7/](docs/semana7/):
 
 | Documento | Contenido |
 |---|---|
-| [auditoria-inicial.md](docs/semana7/auditoria-inicial.md) | Resumen de la auditoría inicial (hallazgos H-01 a H-21 y mejoras M-01 a M-20) |
 | [matriz-nielsen.md](docs/semana7/matriz-nielsen.md) | Diez reglas de Nielsen, antes y después |
 | [usuarios-factores-humanos.md](docs/semana7/usuarios-factores-humanos.md) | Tipos de usuarios y factores humanos |
 | [ergonomia.md](docs/semana7/ergonomia.md) | Ergonomía aplicada |
 | [inclusion-accesibilidad.md](docs/semana7/inclusion-accesibilidad.md) | Fundamento de inclusión y accesibilidad (Ley N.º 20.422, accesibilidad y diseño universal) |
 | [panel-accesibilidad.md](docs/semana7/panel-accesibilidad.md) | Uso, arquitectura y accesibilidad del panel |
-| [matriz-wcag.md](docs/semana7/matriz-wcag.md) | Criterios WCAG 2.2 A y AA revisados, antes y después |
-| [hallazgos.md](docs/semana7/hallazgos.md) | Hallazgos corregidos y pendientes |
+| [hallazgos.md](docs/semana7/hallazgos.md) | Problemas corregidos y pendientes |
 | [casos-de-prueba.md](docs/semana7/casos-de-prueba.md) | Casos P-01 a P-18 y resultados, por tipo de prueba |
-| [limitaciones.md](docs/semana7/limitaciones.md) | Limitaciones |
 
 Este trabajo no afirma el cumplimiento completo de WCAG 2.2 ni de la Ley N.º 20.422.
 

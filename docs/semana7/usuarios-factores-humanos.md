@@ -4,7 +4,7 @@ Son **perfiles de interacción**, no roles de autorización. La base de datos so
 
 ## Perfiles
 
-| Perfil | Dónde interactúa | Necesidades | Brechas detectadas en la auditoría | Respuesta de la semana 7 |
+| Perfil | Dónde interactúa | Necesidades | Brechas en la semana 6 | Respuesta de la semana 7 |
 |---|---|---|---|---|
 | Visitante anónimo | Portal público | Entender qué hace la Fundación y cómo ayudar, sin registrarse | Banda «Webpay TEST» con una palabra en inglés | «Webpay – Ambiente de prueba»; título de pestaña por vista |
 | Colaborador o donante | Catálogo, carrito, Webpay, comprobantes | Elegir un aporte, revisar el total, pagar con confianza y obtener un comprobante | Carrito con desborde a 320 px; título «salidas con regreso»; foco perdido al quitar | Carrito sin desborde (la tabla se apila cuando no cabe); «Comprobantes de aportes»; foco y anuncio al quitar; `autocomplete="email"` |
