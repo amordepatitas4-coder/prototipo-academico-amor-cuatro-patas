@@ -3,6 +3,8 @@
 // la restricción uq_adoptante_rut de la base, y la interfaz la anticipa para orientar al usuario.
 import { html, render, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, textareaField, requiredHint, formActions } from '../../components/fields.js';
+import { restoreFilters, syncFilters } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, normalizeRut } from '../../core/format.js';
@@ -28,7 +30,9 @@ export async function viewAdopters(main, ctx) {
         <p class="result-count" role="status" id="adopterCount"></p>
         <div class="table-wrap" id="adopterTable"></div>`);
     const form = document.getElementById('adopterSearch');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const term = fold(form.elements.q.value).trim();
         const digits = term.replace(/[^0-9k]/g, '');
         const list = adopters.filter((a) => !term || fold(a.nombre).includes(term) || (digits && fold(a.rut).replace(/[^0-9k]/g, '').includes(digits)));
@@ -86,6 +90,7 @@ export async function viewAdopterForm(main, ctx) {
         if (normalized) form.elements.rut.value = normalized;
     });
 
+    guardForm(form);
     bindForm(form, {
         collect: collectAdopter,
         validate: (values) => validateAdopterInput(values, adopters, id),

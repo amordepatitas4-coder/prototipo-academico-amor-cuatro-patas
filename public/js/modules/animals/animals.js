@@ -3,6 +3,8 @@
 import { html, render, raw, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, selectField, textareaField, requiredHint, formActions } from '../../components/fields.js';
 import { stateBadge, controlBadge } from '../../components/badges.js';
+import { restoreFilters, syncFilters, listHref } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, formatDate, formatDateTime, todayISO } from '../../core/format.js';
@@ -44,7 +46,9 @@ export async function viewAnimals(main, ctx) {
         <div class="table-wrap" id="animalTable"></div>`);
 
     const form = document.getElementById('animalFilters');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const f = Object.fromEntries(new FormData(form).entries());
         const list = applyFilters(animals, f);
         document.getElementById('animalCount').textContent = `${list.length} de ${animals.length} animales`;
@@ -112,7 +116,9 @@ export async function viewAnimalForm(main, ctx) {
             ${formActions(id ? 'Guardar cambios' : 'Registrar animal', cancel)}
         </form>`);
 
-    bindForm(document.getElementById('animalForm'), {
+    const animalForm = document.getElementById('animalForm');
+    guardForm(animalForm);
+    bindForm(animalForm, {
         collect: (fd) => ({ values: collectAnimal(fd), foto: fd.get('foto') }),
         validate: ({ values, foto }) => validateAnimalInput(values, foto),
         submit: async ({ values }) => (id ? (await api.updateAnimal(id, values), id) : api.registerAnimal(values)),
@@ -148,6 +154,7 @@ export async function viewAnimalDetail(main, ctx) {
     if (!ctx.isCurrent()) return;
 
     render(main.querySelector('[data-content]'), html`
+        <a class="back-link" href="${listHref('/admin/animales')}"><span aria-hidden="true">← </span>Volver al listado de animales</a>
         ${pageHeader(animalName(animal), html`Ficha N° ${animal.id_animal} · ${stateBadge(animal.estado?.nombre_estado)}`,
             html`<a class="button secondary" href="#/admin/animales/${id}/editar">Editar<span class="sr-only"> ficha</span></a>
                  <a class="button" href="#/admin/atenciones/nueva?animal=${id}">Registrar atención</a>`)}

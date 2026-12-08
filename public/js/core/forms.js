@@ -73,6 +73,9 @@ export function bindForm(form, {
             // 7–8
             const result = await submit(data);
             restore();
+            // Semana 7: avisa que el formulario se guardó (deja de advertir «cambios sin guardar»).
+            // null significa que la operación no se realizó (por ejemplo, confirmación cancelada).
+            if (result !== null) form.dispatchEvent(new CustomEvent('form:saved'));
             await onSuccess?.(result, data);
         } catch (err) {
             restore();

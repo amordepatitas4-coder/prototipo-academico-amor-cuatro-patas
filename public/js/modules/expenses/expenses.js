@@ -4,6 +4,8 @@
 // no tiene esa restricción al actualizar el gasto (limitación documentada en docs/semana6).
 import { html, render, raw, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, selectField, textareaField, requiredHint, formActions } from '../../components/fields.js';
+import { restoreFilters, syncFilters, listHref } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, formatCLP, formatDate, todayISO } from '../../core/format.js';
@@ -37,7 +39,9 @@ export async function viewExpenses(main, ctx) {
         <p class="result-count" role="status" id="expenseCount"></p>
         <div class="table-wrap" id="expenseTable"></div>`);
     const form = document.getElementById('expenseFilters');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const { categoria, desde, hasta } = Object.fromEntries(new FormData(form).entries());
         const list = rows.filter((g) => (!categoria || String(g.id_categoria_gasto) === categoria)
             && (!desde || g.fecha >= desde) && (!hasta || g.fecha <= hasta));
@@ -114,6 +118,7 @@ export async function viewExpenseForm(main, ctx) {
     });
     form.addEventListener('input', updateSummary);
 
+    guardForm(form);
     bindForm(form, {
         collect: (fd) => ({ values: collectExpense(fd), rows: collectAllocations(fd) }),
         validate: ({ values, rows }) => ({ ...validateExpenseInput(values, minimo), ...(values.monto && rows.length ? allocationErrors(values.monto, rows) : {}) }),
@@ -149,6 +154,7 @@ export async function viewExpenseDetail(main, ctx) {
     const available = animals.filter((a) => !used.has(a.id_animal));
 
     render(main.querySelector('[data-content]'), html`
+        <a class="back-link" href="${listHref('/admin/gastos')}"><span aria-hidden="true">← </span>Volver al listado de gastos</a>
         ${pageHeader(g.descripcion, `Gasto N° ${g.id_gasto} · ${g.categoria?.nombre} · ${formatDate(g.fecha)}`,
             html`<a class="button secondary" href="#/admin/gastos/${id}/editar">Editar<span class="sr-only"> gasto</span></a>`)}
         <div class="grid metrics">
@@ -171,6 +177,7 @@ export async function viewExpenseDetail(main, ctx) {
 
     const form = document.getElementById('assignForm');
     if (!form) return;
+    guardForm(form);
     bindForm(form, {
         collect: (fd) => collectAllocations(fd),
         validate: (rows) => allocationErrors(Number(g.monto), rows, s.asignado),

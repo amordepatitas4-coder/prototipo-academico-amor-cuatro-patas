@@ -15,12 +15,17 @@ const TYPES = [['resumen', 'Resumen de gestión'], ['detalle', 'Detalle de anima
 
 export async function viewReports(main, ctx) {
     const type = TYPES.some(([k]) => k === ctx.query.get('tipo')) ? ctx.query.get('tipo') : 'resumen';
-    render(main, html`<section class="view">${pageHeader('Reportes internos', `Generado el ${formatLongDate()} con los registros de la base académica.`,
+    render(main, html`<section class="view">${pageHeader('Reportes internos', `Generado el ${formatLongDate()} con los registros actuales del sistema.`,
         html`<button type="button" id="printReport">Imprimir / Guardar PDF</button>`)}
-        <form class="toolbar" id="reportType"><label>Tipo de reporte<select name="tipo">${TYPES.map(([k, l]) => html`<option value="${k}" ${k === type ? raw('selected') : ''}>${l}</option>`)}</select></label></form>
+        <form class="toolbar" id="reportType"><label>Tipo de reporte<select name="tipo">${TYPES.map(([k, l]) => html`<option value="${k}" ${k === type ? raw('selected') : ''}>${l}</option>`)}</select></label>
+            <button type="submit" class="secondary">Ver reporte</button></form>
         <div data-content>${loadingState()}</div></section>`);
     document.getElementById('printReport').addEventListener('click', () => window.print());
-    document.getElementById('reportType').elements.tipo.addEventListener('change', (e) => ctx.navigate('/admin/reportes', { tipo: e.target.value }));
+    // Semana 7 (WCAG 3.2.2): cambiar la opción no navega; el reporte se muestra al presionar «Ver reporte».
+    document.getElementById('reportType').addEventListener('submit', (e) => {
+        e.preventDefault();
+        ctx.navigate('/admin/reportes', { tipo: e.currentTarget.elements.tipo.value });
+    });
     const box = main.querySelector('[data-content]');
     try {
         if (type === 'resumen') await summary(box, ctx);
@@ -42,7 +47,7 @@ async function summary(box, ctx) {
     render(box, html`
         <div class="two-cols">
             <div><h3>Animales</h3>${table('Indicadores de animales', ['Indicador', 'Valor'], [
-                ['Fichas activas', d.animales], ...Object.values(ESTADOS).map((e) => [stateBadge(e), d.porEstado[e] ?? 0]),
+                ['Animales registrados', d.animales], ...Object.values(ESTADOS).map((e) => [stateBadge(e), d.porEstado[e] ?? 0]),
                 ['Atenciones sanitarias registradas', d.atenciones]])}</div>
             <div><h3>Adopciones</h3>${table('Adopciones por estado', ['Estado de la adopción', 'Cantidad'], Object.entries(d.adopcionesPorEstado).map(([k, v]) => [k, v]))}
                 <p>Adopciones vigentes: <strong>${d.adopcionesActivas}</strong></p></div>

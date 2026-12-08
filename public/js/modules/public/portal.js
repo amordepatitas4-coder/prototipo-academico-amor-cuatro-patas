@@ -108,7 +108,7 @@ export function viewCart(main) {
                     <input id="email" name="email" type="email" placeholder="correo@ejemplo.cl" required autocomplete="email">
                 </div>
                 <button type="submit">Continuar a Webpay →</button>
-                <p class="notice">Webpay Plus en ambiente de integración. Usa únicamente tarjetas ficticias. No se realizan cargos.</p>
+                <p class="notice">Pago con Webpay – Ambiente de prueba. Usa únicamente las tarjetas de prueba indicadas para el prototipo. No se realizan cargos.</p>
             </form>
         </div>
     </section>`);
@@ -188,7 +188,7 @@ export async function viewPayment(main) {
                 cart = [];
                 save();
             }
-            message.textContent = `Pago de prueba aprobado. Orden ${r.id} · ${formatCLP(r.total)} · Autorización ${r.authorization} · Código 0. Sin cargo real.`;
+            message.textContent = `Pago de prueba aprobado. Orden ${r.id} · ${formatCLP(r.total)} · Autorización ${r.authorization}. Sin cargo real.`;
         } else {
             message.textContent = 'Pago no aprobado o cancelado. Tu carrito se conserva.';
         }
@@ -199,10 +199,11 @@ export async function viewPayment(main) {
 
 export function viewReceipts(main) {
     render(main, html`<section class="view" id="comprobantes">
-        <h2 tabindex="-1" data-page-title>Comprobantes y salidas con regreso</h2>
+        <h2 tabindex="-1" data-page-title>Comprobantes de aportes</h2>
+        <p>Pagos de prueba aprobados en esta sesión del navegador. No corresponden a dinero real.</p>
         <div class="table-wrap">${receipts.length
             ? html`<table><caption class="sr-only">Comprobantes de pagos de prueba</caption><thead><tr><th scope="col">Referencia</th><th scope="col" class="num">Total</th><th scope="col">Estado</th></tr></thead><tbody>
-                ${receipts.map((x) => html`<tr><td>${x.id}</td><td class="num">${formatCLP(x.total)}</td><td>${x.estado}</td></tr>`)}</tbody></table>`
+                ${receipts.map((x) => html`<tr><td>${x.id}</td><td class="num">${formatCLP(x.total)}</td><td>${x.estado === 'APROBADO TEST' ? 'Aprobado (prueba)' : x.estado}</td></tr>`)}</tbody></table>`
             : 'Aún no hay comprobantes de prueba.'}</div>
         <p><small>El resultado de Webpay se confirma en el servidor antes de emitir el comprobante. En un sistema en producción, esa confirmación permitiría registrar el aporte en la base de datos.</small></p>
     </section>`);

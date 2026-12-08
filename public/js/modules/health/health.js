@@ -3,6 +3,8 @@
 import { html, render, loadingState, errorState, emptyState, pageHeader, toast } from '../../components/ui.js';
 import { field, selectField, textareaField, requiredHint, formActions } from '../../components/fields.js';
 import { controlBadge } from '../../components/badges.js';
+import { restoreFilters, syncFilters } from '../../core/list-state.js';
+import { guardForm } from '../../core/unsaved.js';
 import { bindForm } from '../../core/forms.js';
 import { describeError } from '../../core/errors.js';
 import { displayText, formatDate, todayISO } from '../../core/format.js';
@@ -34,7 +36,9 @@ export async function viewAttentions(main, ctx) {
         <p class="result-count" role="status" id="healthCount"></p>
         <div class="table-wrap" id="healthTable"></div>`);
     const form = document.getElementById('healthFilters');
+    restoreFilters(form, ctx.query);
     const draw = () => {
+        syncFilters(form, ctx.path);
         const animal = form.elements.animal.value;
         const list = animal ? rows.filter((r) => String(r.id_animal) === animal) : rows;
         document.getElementById('healthCount').textContent = `${list.length} atenciones`;
@@ -97,6 +101,7 @@ export async function viewAttentionForm(main, ctx) {
     form.elements.fecha.addEventListener('change', syncMin);
     syncMin();
 
+    guardForm(form);
     bindForm(form, {
         collect: collectAttention,
         validate: validateAttentionInput,
